@@ -38,6 +38,26 @@ test('a rebuilt video must use the new renderer version before republishing', as
   assert.deepEqual(await requireCurrentMedia('https://nevnap.app', 'reel', '2026-10-10', 'calendar-sheets-v1'), manifest);
 });
 
+test('live reel verification rejects wrong MP4 bytes even with a current manifest', async (t) => {
+  const { verifyDeployedReel } = await import('../scripts/social-publishing.mjs');
+  const { createHash } = await import('node:crypto');
+  const clip = 'test MP4 bytes';
+  const sha = createHash('sha256').update(clip).digest('hex');
+  let bytes = 'old MP4 bytes';
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const target = new URL(url);
+    if (target.pathname === '/social/build.json') {
+      return Response.json({ reelDate: '2026-10-10', reelVersion: 'calendar-sheets-v1', reelSha256: sha });
+    }
+    assert.equal(target.pathname, '/social/today-reel.mp4');
+    assert.equal(target.searchParams.get('v'), `2026-10-10-${sha}`);
+    return new Response(bytes, { headers: { 'Content-Type': 'video/mp4' } });
+  });
+  await assert.rejects(async () => verifyDeployedReel('https://nevnap.app', '2026-10-10', 'calendar-sheets-v1'), /SHA-256 mismatch/);
+  bytes = clip;
+  await verifyDeployedReel('https://nevnap.app', '2026-10-10', 'calendar-sheets-v1');
+});
+
 test('Meta reads use bearer auth, not a credential-bearing URL', async (t) => {
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url.searchParams.has('access_token'), false);

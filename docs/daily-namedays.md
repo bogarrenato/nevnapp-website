@@ -22,8 +22,10 @@ inactivity timer. This needs only the job-scoped `actions: write` permission;
 no extra personal token, dummy commits or local computer is needed.
 
 Production deployment runs on pushes to `main`, manual dispatch and once daily
-at 23:45 UTC (00:45 CET / 01:45 CEST). No public deployment hook or extra secret
-is required. The existing GitHub Cloudflare secrets are used for deployment.
+at 03:35 Europe/Budapest, ahead of the 05:30 publishing check. It verifies the
+live daily date, Reel version and SHA-256 of the served MP4. No public deployment
+hook or extra secret is required. The existing GitHub Cloudflare secrets are
+used for deployment.
 
 Verification:
 

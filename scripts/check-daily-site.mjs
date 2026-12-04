@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { REEL_VERSION } from './reel-template.mjs';
+import { getBudapestIsoDate, verifyDeployedReel } from './social-publishing.mjs';
 
 const data = JSON.parse(await readFile(new URL('../src/data/nevnapok.json', import.meta.url), 'utf8'));
 const base = process.env.PUBLIC_SITE_URL || 'https://nevnap.app';
@@ -8,7 +10,7 @@ const base = process.env.PUBLIC_SITE_URL || 'https://nevnap.app';
 // live site is still static or disagrees with today's Budapest calendar date.
 for (let attempt = 1; attempt <= 6; attempt++) {
   try {
-    const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const iso = getBudapestIsoDate();
     const [, month, day] = iso.split('-').map(Number);
     const expected = data.namedays.find(entry => entry.month === month && entry.day === day);
     for (const path of ['/', '/en/']) {
@@ -22,7 +24,8 @@ for (let attempt = 1; attempt <= 6; attempt++) {
     }
     const social = await fetch(new URL('/social/today.json', base), { signal: AbortSignal.timeout(15000) });
     assert.equal((await social.json()).date.iso, iso);
-    console.log(`Live nameday verified: ${iso}, ${expected.primary.join(', ')}`);
+    await verifyDeployedReel(base, iso, REEL_VERSION);
+    console.log(`Live nameday and Reel verified: ${iso}, ${expected.primary.join(', ')}`);
     break;
   } catch (error) {
     if (attempt === 6) throw error;

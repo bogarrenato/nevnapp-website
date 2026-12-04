@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 export function getBudapestIsoDate(now = new Date()) {
   const values = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -6,7 +8,7 @@ export function getBudapestIsoDate(now = new Date()) {
 }
 
 export async function fetchJson(url) {
-  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
   if (!response.ok) {
     throw new Error(`Content fetch failed (${response.status}): ${new URL(url).pathname}`);
   }
@@ -22,6 +24,24 @@ export async function requireCurrentMedia(siteUrl, kind, expectedIso, expectedVe
     throw new Error(`The deployed reel renderer is outdated: expected ${expectedVersion}. Run Daily rebuild & deploy before posting.`);
   }
   return manifest;
+}
+
+export async function verifyDeployedReel(siteUrl, expectedIso, expectedVersion) {
+  const { reelSha256 } = await requireCurrentMedia(siteUrl, 'reel', expectedIso, expectedVersion);
+  if (!/^[a-f0-9]{64}$/.test(reelSha256 ?? '')) {
+    throw new Error('The deployed Reel manifest has no valid SHA-256.');
+  }
+  const url = new URL('/social/today-reel.mp4', siteUrl);
+  url.searchParams.set('v', `${expectedIso}-${reelSha256}`);
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'video/mp4') {
+    throw new Error(`The deployed Reel did not return an MP4 (HTTP ${response.status}).`);
+  }
+  const sha256 = createHash('sha256');
+  for await (const chunk of response.body) sha256.update(chunk);
+  if (sha256.digest('hex') !== reelSha256) {
+    throw new Error('Deployed Reel SHA-256 mismatch.');
+  }
 }
 
 export function findDailyPost(posts, caption, iso, platform) {

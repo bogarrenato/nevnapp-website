@@ -8,8 +8,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Always after Budapest midnight: 00:45 CET / 01:45 CEST.
-    - cron: '45 23 * * *'
+    # Away from the date rollover and before the 05:30 local publishing check.
+    - cron: '35 3 * * *'
+      timezone: Europe/Budapest
   workflow_dispatch:        # kézi indítás is lehetséges
 
 permissions:
@@ -65,5 +66,5 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Verify current nameday on the live website
+      - name: Verify current nameday and Reel on the live website
         run: node scripts/check-daily-site.mjs
