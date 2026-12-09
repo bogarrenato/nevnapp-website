@@ -22,7 +22,7 @@ inactivity timer. This needs only the job-scoped `actions: write` permission;
 no extra personal token, dummy commits or local computer is needed.
 
 Production deployment runs on pushes to `main`, manual dispatch and once daily
-at 03:35 Europe/Budapest, ahead of the 05:30 publishing check. It verifies the
+at 00:17 Europe/Budapest, ahead of the 05:00 Reel workflows. It verifies the
 live daily date, Reel version and SHA-256 of the served MP4. No public deployment
 hook or extra secret is required. The existing GitHub Cloudflare secrets are
 used for deployment.
@@ -42,7 +42,7 @@ only in the test worker, never as a public endpoint or URL option.
 
 ## Daily social publishing
 
-Facebook Reel: scheduled for 06:00 Budapest. Instagram Reel: 06:05 Budapest.
+Facebook and Instagram Reel workflows are both scheduled for 05:00 Europe/Budapest year-round.
 Facebook photos are manual-only and have no scheduled trigger.
 GitHub scheduling may delay those times. Both retain manual `workflow_dispatch`
 in Actions, use the existing Meta secrets, and fail visibly if credentials

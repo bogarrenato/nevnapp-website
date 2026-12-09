@@ -8,8 +8,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Away from the date rollover and before the 05:30 local publishing check.
-    - cron: '35 3 * * *'
+    # Render after the Budapest date rollover, with headroom before 05:00 posting.
+    - cron: '17 0 * * *'
       timezone: Europe/Budapest
   workflow_dispatch:        # kézi indítás is lehetséges
 
