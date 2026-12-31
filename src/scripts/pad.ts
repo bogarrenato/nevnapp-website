@@ -344,6 +344,12 @@ export class Pad {
       if (tapped) void this.rip();
     });
     this.root.addEventListener('pointercancel', letGo);
+    // The page moves a moment ahead of the drawn sheet, so a sheet nobody pulls lies down first.
+    if (!this.scene) window.addEventListener('scroll', () => {
+      if (sheet || !this.active || this.active === this.ripping) return;
+      this.hand++;
+      this.active.layDown();
+    }, { passive: true });
     // A drag that ends on a name must not open that name's page.
     this.root.addEventListener('click', (event) => { if (dragged) { event.preventDefault(); dragged = false; } }, true);
     this.root.addEventListener('mousedown', (event) => event.preventDefault());

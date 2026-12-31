@@ -2,6 +2,10 @@
    The tear-off calendar and everything made of its paper
    ============================================ */
 :root {
+  /* Phones: BaseLayout writes the height measured at load here, so a hiding address bar resizes nothing. */
+  --screen: 100svh;
+  /* Phones: wall behind the place of the address bar. */
+  --bar-room: 0rem;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --print: #17111a;
   /* Light on the photographed paper: red green blue, 0–1. Read by pad.ts too. */
@@ -134,7 +138,7 @@ html.dark .wall-hero { background-image: linear-gradient(transparent 45%, rgb(27
   padding: 0.75rem 1.5rem 3.5rem;
 }
 .wall-hero-cal { display: grid; justify-items: center; gap: 1.125rem; }
-.wall-hero .cal { width: clamp(13.5rem, min(84vw, (100svh - 19rem) * 0.662), 29.5rem); }
+.wall-hero .cal { width: clamp(13.5rem, min(84vw, (var(--screen) - 19rem) * 0.662), 29.5rem); }
 .wall-hero-copy { display: grid; gap: 1.25rem; justify-items: start; width: 100%; max-width: 30rem; }
 .wall-hero-lead { font-family: var(--font-display); font-size: clamp(1.625rem, 1.1rem + 2vw, 2.875rem); line-height: 1.08; text-wrap: balance; }
 .wall-hero-stores { display: flex; flex-wrap: wrap; gap: 0.625rem; }
@@ -153,11 +157,11 @@ html:not(.js) [data-needs-js] { display: none; }
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.42fr);
     align-items: end;
     gap: 3rem;
-    min-height: calc(100svh - 4.5rem);
+    min-height: calc(var(--screen) - 4.5rem);
     padding: 1.25rem 1.5rem 2.5rem;
   }
   .wall-hero-cal { grid-column: 2; grid-row: 1; align-self: center; }
-  .wall-hero .cal { width: clamp(17rem, min(34vw, (100svh - 11.5rem) * 0.662), 31rem); }
+  .wall-hero .cal { width: clamp(17rem, min(34vw, (var(--screen) - 11.5rem) * 0.662), 31rem); }
   .wall-hero-copy { grid-column: 1; grid-row: 1; padding-bottom: 1rem; }
 }
 
@@ -267,8 +271,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .year:not(.is-live) .year-stops { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; width: min(100%, 80rem); margin-inline: auto; padding-inline: 1.5rem; list-style: none; }
 html:not(.js) .slip-ask .ask { display: grid; }
 
-.year.is-live .year-track { height: 640svh; }
-.year.is-live .year-stage { position: sticky; top: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 1rem; height: 100svh; padding: 5rem 1.25rem 1.25rem; overflow: clip; isolation: isolate; }
+.year.is-live .year-track { height: calc(var(--screen) * 6.4 + var(--bar-room)); }
+.year.is-live .year-stage { position: sticky; top: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 1rem; height: calc(var(--screen) + var(--bar-room)); padding: 5rem 1.25rem calc(1.25rem + var(--bar-room)); overflow: clip; isolation: isolate; }
 .year-walls, .year-walls img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .year-walls { z-index: -1; }
 /* Sheets of this scene fall behind the text, never over it. */
@@ -278,15 +282,15 @@ html:not(.js) .slip-ask .ask { display: grid; }
 .year-walls img + img { opacity: 0; }
 html.dark .year-walls::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 75% at 58% 38%, rgb(168 84 26 / 0.5), rgb(80 34 16 / 0.18) 60%, transparent), rgb(27 15 17 / 0.72); }
 .year.is-live .year-pad { align-self: center; }
-.year.is-live .cal { width: min(66vw, (100svh - 21.5rem) * 0.662); min-width: 9rem; touch-action: pan-y; }
+.year.is-live .cal { width: min(66vw, (var(--screen) - 21.5rem) * 0.662); min-width: 9rem; touch-action: pan-y; }
 .year.is-live .cal-grip { display: none; }
 .year.is-live .year-stops { display: grid; align-items: end; width: 100%; max-width: 28rem; min-height: 13.25rem; list-style: none; }
 .year.is-live .slip { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 0 14px; transition: opacity 120ms linear, translate 420ms var(--ease), visibility 0s 120ms; }
 .year.is-live .slip[data-active] { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 220ms linear 130ms, translate 420ms var(--ease) 130ms, visibility 0s 130ms; }
 @media (min-width: 60rem) {
-  .year.is-live .year-stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 0.42fr); align-items: center; gap: 4rem; padding: 6rem max(1.5rem, (100vw - 80rem) / 2 + 1.5rem) 2rem; }
+  .year.is-live .year-stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 0.42fr); align-items: center; gap: 4rem; padding: 6rem max(1.5rem, (100vw - 80rem) / 2 + 1.5rem) calc(2rem + var(--bar-room)); }
   .year.is-live .year-pad { grid-area: 1 / 2; }
-  .year.is-live .cal { width: min(33vw, (100svh - 9.5rem) * 0.662); }
+  .year.is-live .cal { width: min(33vw, (var(--screen) - 9.5rem) * 0.662); }
   .year.is-live .year-stops { grid-area: 1 / 1; align-items: center; justify-self: start; max-width: 27rem; }
   .slip { padding: 1.75rem 2rem 2rem; }
 }
@@ -386,7 +390,7 @@ html.dark .app-light, html:not(.dark) .app-dark { display: none; }
 html.dark .name-hero { background-image: linear-gradient(transparent 40%, rgb(27 19 23 / 0.62) 70%), var(--wall-night-s); }
 .name-hero-inner { display: grid; justify-items: center; gap: 1.5rem 4rem; padding-block: 0.75rem 3rem; }
 .name-hero .nx-crumbs { justify-self: start; min-width: 0; max-width: 100%; }
-.name-hero .cal { width: clamp(14rem, min(70vw, (100svh - 18rem) * 0.662), 26rem); }
+.name-hero .cal { width: clamp(14rem, min(70vw, (var(--screen) - 18rem) * 0.662), 26rem); }
 .name-hero-copy { display: grid; justify-items: start; gap: 1rem; width: 100%; }
 .name-hero-copy .nx-page-title { overflow-wrap: anywhere; }
 @media (min-width: 60rem) {
@@ -394,7 +398,7 @@ html.dark .name-hero { background-image: linear-gradient(transparent 40%, rgb(27
   html.dark .name-hero { background-image: var(--wall-night); }
   .name-hero-inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 1.5rem 4rem; }
   .name-hero .nx-crumbs { grid-column: 1 / -1; }
-  .name-hero .cal { width: clamp(17rem, min(30vw, (100svh - 13rem) * 0.662), 27rem); grid-column: 2; }
+  .name-hero .cal { width: clamp(17rem, min(30vw, (var(--screen) - 13rem) * 0.662), 27rem); grid-column: 2; }
   .name-hero-copy { justify-self: start; grid-column: 1; grid-row: 2; max-width: 36rem; }
 }
 /* A month hangs from the same linen strip as the pad. */
@@ -410,12 +414,12 @@ html.dark .month-sheet::before { filter: sepia(0.4) brightness(0.8); }
 @media (min-width: 40rem) and (max-width: 59.99rem) and (max-height: 30rem) {
   .wall-hero-inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-bottom: 1rem; }
   .wall-hero-cal { grid-area: 1 / 2; grid-auto-flow: column; align-items: center; }
-  .wall-hero .cal { width: calc((100svh - 6rem) * 0.662); }
+  .wall-hero .cal { width: calc((var(--screen) - 6rem) * 0.662); }
   .wall-hero-copy { grid-area: 1 / 1; gap: 0.75rem; }
   .cal-controls { flex-direction: column; }
-  .year.is-live .year-stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2rem; padding: 4.75rem 1.5rem 0.75rem; }
+  .year.is-live .year-stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2rem; padding: 4.75rem 1.5rem calc(0.75rem + var(--bar-room)); }
   .year.is-live .year-pad { grid-area: 1 / 2; }
-  .year.is-live .cal { width: calc((100svh - 6.5rem) * 0.662); }
+  .year.is-live .cal { width: calc((var(--screen) - 6.5rem) * 0.662); }
   .year.is-live .year-stops { grid-area: 1 / 1; align-items: center; }
   .name-card { width: min(100% - 2rem, 44rem); }
   .name-card[open] { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; }

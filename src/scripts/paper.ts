@@ -168,6 +168,13 @@ export class Sheet {
     else this.settling = SETTLE_SECONDS;
   }
 
+  /** Back on the block at once, for a page that starts to move under it. */
+  layDown(): void {
+    if (!this.isWhole || this.gone) return;
+    this.gone = true;
+    this.events.onSettled?.();
+  }
+
   get isHeld(): boolean { return this.grabbed >= 0; }
   /** Nothing has torn yet, so another hand can still take over. */
   get isWhole(): boolean { return !this.glued.includes(0); }

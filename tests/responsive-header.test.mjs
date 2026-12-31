@@ -130,3 +130,31 @@ test('jump bar follows the section being read', async () => {
   assert.equal(await page.locator('[data-jump] a[aria-current="true"]').innerText(), 'M');
   await page.context().close();
 });
+
+const calendars = (page) => page.evaluate(() => ['[data-hero] .cal', '[data-year] .cal'].map((selector) => document.querySelector(selector).offsetWidth));
+
+test('phone: the calendars keep their size while the address bar hides', async () => {
+  const page = await open(390, 664);
+  await settled(page);
+  const before = await page.evaluate(() => document.documentElement.scrollHeight);
+  const sizes = await calendars(page);
+  for (const height of [700, 745]) await page.setViewportSize({ width: 390, height });
+  await settled(page);
+  assert.deepEqual(await calendars(page), sizes);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), before, 'the page must not jump either');
+  await page.evaluate(() => scrollTo({ top: document.querySelector('[data-year-track]').getBoundingClientRect().top + scrollY + 800, behavior: 'instant' }));
+  assert.ok(await page.evaluate(() => document.querySelector('.year-stage').getBoundingClientRect().bottom >= innerHeight), 'the wall reaches the bottom of the taller window');
+  await page.setViewportSize({ width: 745, height: 390 });
+  await settled(page);
+  assert.ok((await calendars(page))[0] < sizes[0], 'a turned phone measures again');
+  await page.context().close();
+});
+
+test('phone: a sheet that is only lifted lies down as soon as the page scrolls', async () => {
+  const page = await open(390, 664);
+  await page.waitForSelector('.paper-stage:not([hidden])', { state: 'attached' });
+  await page.evaluate(() => scrollTo({ top: 60, behavior: 'instant' }));
+  await page.waitForSelector('.paper-stage[hidden]', { state: 'attached', timeout: 400 });
+  assert.match(await page.locator('[data-hero] .print-title').innerText(), /^Ma\s/);
+  await page.context().close();
+});

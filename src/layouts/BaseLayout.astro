@@ -153,6 +153,22 @@ const jsonLdEntries = jsonLd
         try { theme = localStorage.getItem('nevnap-theme') || theme; } catch (_) {}
         if (theme === 'dark') root.classList.add('dark');
         root.classList.add('js');
+        // Some phone browsers change even `svh` when their address bar hides, so
+        // the height is measured once and again only when the phone is turned.
+        if (matchMedia('(pointer: coarse)').matches) {
+          var width = 0;
+          var measure = function () {
+            if (innerWidth === width) return;
+            width = innerWidth;
+            var ruler = root.appendChild(document.createElement('i'));
+            ruler.style.cssText = 'position:fixed;height:100svh;visibility:hidden';
+            root.style.setProperty('--screen', ruler.offsetHeight + 'px');
+            root.style.setProperty('--bar-room', '7rem');
+            ruler.remove();
+          };
+          measure();
+          addEventListener('resize', measure);
+        }
         setTimeout(function () { if (!root.hasAttribute('data-reveal-ready')) root.classList.add('reveal-all'); }, 2500);
       })();
     </script>

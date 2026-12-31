@@ -17,10 +17,11 @@ const indexOfDay = (key: string): number => Math.round((Date.parse(`2027-${key}T
 
 export function startYear(section: HTMLElement): Pad | undefined {
   const track = section.querySelector<HTMLElement>('[data-year-track]');
+  const stage = track?.querySelector<HTMLElement>('.year-stage');
   const block = section.querySelector<HTMLElement>('[data-year-pad] [data-cal]');
   const stops = Array.from(section.querySelectorAll<HTMLElement>('[data-stop]'));
   const walls = Array.from(section.querySelectorAll<HTMLElement>('[data-wall]')).slice(1);
-  if (!track || !block || isCalm()) return undefined;
+  if (!track || !stage || !block || isCalm()) return undefined;
 
   const pad = new Pad(block, ANY_YEAR);
   pad.current = plainDay(0);
@@ -48,7 +49,7 @@ export function startYear(section: HTMLElement): Pad | undefined {
 
   const update = (): void => {
     const box = track.getBoundingClientRect();
-    const reach = clamp(-box.top / (box.height - window.innerHeight)) * (days.length - 1);
+    const reach = clamp(-box.top / (box.height - stage.offsetHeight)) * (days.length - 1);
     const from = Math.min(days.length - 2, Math.floor(reach));
     const between = clamp((reach - from - REST) / (1 - 2 * REST));
     const index = Math.round(days[from] + (days[from + 1] - days[from]) * between);
@@ -82,7 +83,7 @@ export function startYear(section: HTMLElement): Pad | undefined {
   stops.forEach((stop, i) => stop.addEventListener('focusin', () => {
     if (stop.hasAttribute('data-active')) return;
     const top = track.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + ((track.offsetHeight - window.innerHeight) * i) / (stops.length - 1), behavior: 'instant' });
+    window.scrollTo({ top: top + ((track.offsetHeight - stage.offsetHeight) * i) / (stops.length - 1), behavior: 'instant' });
   }));
   update();
   void pad.prepare().then(() => {
