@@ -256,6 +256,14 @@ for (const [width, height, path] of [[1512, 752, '/'], [1280, 720, '/'], [1024, 
       assert.deepEqual(await standing(page), before, 'an unknown name');
       const [note, stores] = [await box(page, '#hero-search-note'), await box(page, '.wall-hero-stores')];
       assert.ok(note.y + note.height <= stores.y + 1, 'the answer fits above the store buttons');
+    } else {
+      const above = async () => [await box(page, '.cal'), await box(page, '#hero-search')].map(({ x, y, width: w, height: h }) => [x, y, w, h].map(Math.round));
+      await page.locator('#hero-search').scrollIntoViewIfNeeded();
+      const still = await above();
+      await page.fill('#hero-search', 'Xqzw');
+      await page.press('#hero-search', 'Enter');
+      await page.waitForFunction(() => document.querySelector('#hero-search-note').textContent !== '');
+      assert.deepEqual(await above(), still, 'an unknown name leaves the calendar and the field');
     }
     await page.context().close();
   });
@@ -279,6 +287,29 @@ for (const [width, path] of [[360, '/'], [390, '/'], [844, '/'], [1280, '/'], [3
       await page.fill('[data-letter-to]', name);
       assert.deepEqual(await letter(), before, name);
     }
+    await page.context().close();
+  });
+}
+
+for (const [width, height] of [[390, 664], [844, 390], [1280, 720]]) {
+  test(`${width}x${height}: an unknown name does not lift the year's search`, async () => {
+    const page = await open(width, height);
+    await page.waitForSelector('.year.is-live');
+    await page.evaluate(() => {
+      const track = document.querySelector('[data-year-track]').getBoundingClientRect();
+      scrollTo({ top: track.bottom + scrollY - innerHeight - 30, behavior: 'instant' });
+    });
+    await page.waitForSelector('.slip-ask[data-active]');
+    await settled(page);
+    const places = () => page.evaluate(() => ['#year-search', '.slip-ask', '[data-year-pad] .cal'].map((selector) => {
+      const { x, y, height: tall } = document.querySelector(selector).getBoundingClientRect();
+      return [selector, x, y, tall].map((value) => typeof value === 'number' ? Math.round(value) : value);
+    }));
+    const before = await places();
+    await page.fill('#year-search', 'Xqzw');
+    await page.press('#year-search', 'Enter');
+    await page.waitForFunction(() => document.querySelector('#year-search-note').textContent !== '');
+    assert.deepEqual(await places(), before);
     await page.context().close();
   });
 }
