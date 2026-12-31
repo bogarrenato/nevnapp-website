@@ -70,7 +70,7 @@ const jsonLdEntries = jsonLd
 ---
 
 <!doctype html>
-<html lang={lang === 'en' ? 'en' : 'hu'} class="scroll-smooth">
+<html lang={lang === 'en' ? 'en' : 'hu'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -129,6 +129,7 @@ const jsonLdEntries = jsonLd
          `js` enables the scroll-reveal styles; `reveal-all` is the safety net
          that shows everything if the reveal script never runs. -->
     <script is:inline>
+      addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('is-loaded'), 100));
       (function () {
         var root = document.documentElement;
         // The light follows the visitor's clock: window light by day, lamp light in the evening.

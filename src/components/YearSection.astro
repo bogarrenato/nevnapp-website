@@ -36,6 +36,10 @@ const month = (index: number): string => (hu ? t.months[index - 1].toLocaleLower
 ---
 
 <section class="year" aria-labelledby="year-heading" data-year data-lang={lang}>
+  {/* The scroll scene is much taller than the list. It has to have its height before the browser puts a reloaded page back where it was. */}
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('is-live');
+  </script>
   <header class="page-column year-intro">
     <h2 id="year-heading" class="nx-h2">{hu ? 'Egy év, lapról lapra' : 'A year, sheet by sheet'}</h2>
     <p class="year-hint">{hu ? 'Görgess, és peregnek a napok.' : 'Scroll and the days come off.'}</p>
@@ -54,8 +58,8 @@ const month = (index: number): string => (hu ? t.months[index - 1].toLocaleLower
         </Calendar>
       </div>
       <ol class="year-stops">
-        {stops.map((stop) => (
-          <li class="slip" data-stop={dateKey(stop.month, stop.day)}>
+        {stops.map((stop, i) => (
+          <li class="slip" data-stop={dateKey(stop.month, stop.day)} data-active={i === 0 ? "" : undefined}>
             <p class="slip-date">
               <a href={`/day/${dateKey(stop.month, stop.day)}`}>{hu ? `${month(stop.month)} ${stop.day}.` : `${stop.day} ${month(stop.month)}`}</a>
               <span>{stop.names.join(', ')}</span>

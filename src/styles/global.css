@@ -150,8 +150,9 @@ html.dark {
 /* ============================================
    Base reset
    ============================================ */
+/* Only after loading: a reloaded page has to stand where it was, not glide there. */
+html.is-loaded { scroll-behavior: smooth; }
 html {
-  scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

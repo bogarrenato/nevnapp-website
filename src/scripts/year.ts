@@ -22,13 +22,14 @@ export function startYear(section: HTMLElement, lang: Lang): Pad | undefined {
   const walls = Array.from(section.querySelectorAll<HTMLElement>('[data-wall]')).slice(1);
   if (!track || !block || isCalm()) return undefined;
 
-  section.classList.add('is-live');
   const pad = new Pad(block, lang, ANY_YEAR);
   pad.current = plainDay(0);
   const days = stops.map((stop) => indexOfDay(stop.dataset.stop ?? '01-01'));
   let wanted = 0;
   let shown = 0;
   let isBusy = false;
+  let isReady = false;
+  let lastTop = 0;
 
   const catchUp = async (): Promise<void> => {
     if (isBusy) return;
@@ -54,9 +55,19 @@ export function startYear(section: HTMLElement, lang: Lang): Pad | undefined {
     walls.forEach((wall, i) => { wall.style.opacity = clamp((index - LIGHT[i][0]) / (LIGHT[i][1] - LIGHT[i][0])).toFixed(3); });
     const active = Math.round(reach);
     stops.forEach((stop, i) => { stop.toggleAttribute('data-active', i === active); });
-    if (index === wanted) return;
+    // A reload, a link or the End key lands somewhere else: nobody scrolled through those days.
+    const isJump = Math.abs(box.top - lastTop) > window.innerHeight;
+    lastTop = box.top;
+    if (index === wanted && isReady) return;
     wanted = index;
-    void catchUp();
+    if (!isReady) {
+      pad.print.style.visibility = index === 0 ? '' : 'hidden';
+      return;
+    }
+    if (isJump) {
+      shown = index;
+      pad.show(plainDay(index));
+    } else void catchUp();
   };
 
   let isQueued = false;
@@ -73,6 +84,13 @@ export function startYear(section: HTMLElement, lang: Lang): Pad | undefined {
     const top = track.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top: top + ((track.offsetHeight - window.innerHeight) * i) / (stops.length - 1), behavior: 'instant' });
   }));
-  void pad.prepare().then(update).catch(() => undefined);
+  update();
+  void pad.prepare().then(() => {
+    isReady = true;
+    shown = wanted;
+    pad.show(plainDay(shown));
+    pad.print.style.visibility = '';
+    update();
+  }).catch(() => section.classList.remove('is-live'));
   return pad;
 }
