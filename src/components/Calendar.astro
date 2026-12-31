@@ -1,0 +1,25 @@
+---
+/**
+ * The tear-off calendar: a photographed paper block with real, selectable
+ * text printed on it. Without JavaScript it is a finished still picture.
+ * src/scripts/pad.ts makes the sheet tearable.
+ *
+ * The slot is the print. `thickness` (0–1) is the share of the year still on
+ * the block and drives the visible page edges and the length of the shadow.
+ */
+import { getImage } from 'astro:assets';
+import block from '../assets/paper/block.png';
+
+interface Props { thickness?: number; priority?: boolean; class?: string }
+const { thickness = 0.3, priority = false, class: className } = Astro.props;
+const image = await getImage({ src: block, format: 'webp', quality: 82 });
+---
+
+<div class:list={['cal', className]} data-cal style={`--left:${thickness.toFixed(3)}`}>
+  <div class="cal-shadow" aria-hidden="true"></div>
+  <div class="cal-edges" aria-hidden="true"></div>
+  <img class="cal-photo" src={image.src} width="776" height="1172" alt="" decoding="async" fetchpriority={priority ? 'high' : 'auto'} loading={priority ? 'eager' : 'lazy'} draggable="false" />
+  <div class="cal-print" data-print><slot /></div>
+  <div class="cal-light" aria-hidden="true"></div>
+  <div class="cal-grip" data-grip aria-hidden="true"></div>
+</div>

@@ -1,0 +1,75 @@
+---
+/**
+ * A year on one calendar. The stops are a readable list of small sheets in
+ * the HTML; src/scripts/year.ts turns the same list into a scroll scene where
+ * the block gets thinner and the light on the wall moves through the seasons.
+ * Names always come from the data file; the sayings are common knowledge.
+ */
+import { Image } from 'astro:assets';
+import Calendar from './Calendar.astro';
+import NameSearch from './NameSearch.astro';
+import { strings, type Lang } from '../i18n/strings';
+import { getEntryByDate, dateKey } from '../lib/names';
+import { sheetStyle } from '../lib/daily-page';
+import winter from '../assets/paper/wall-winter.jpg';
+import spring from '../assets/paper/wall-spring.jpg';
+import summer from '../assets/paper/wall-summer.jpg';
+import autumn from '../assets/paper/wall-autumn.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const hu = lang === 'hu';
+const t = strings[lang];
+
+const stops = [
+  { month: 1, day: 1, hu: ['Az első lap', 'Az új év Fruzsina névnapjával nyit.'], en: ['The first sheet', 'The Hungarian year opens with Fruzsina.'] },
+  { month: 3, day: 18, hu: ['Zsákban a meleg', '„Sándor, József, Benedek, zsákban hoznak meleget.” A három névnap március 18., 19. és 21.'], en: ['Warmth in a sack', 'Sándor, József and Benedek “bring the warm weather in a sack”, says the proverb. Their days are 18, 19 and 21 March.'] },
+  { month: 7, day: 26, hu: ['Báli szezon', 'Balatonfüreden 1825 óta hívnak Anna-bálba.'], en: ['Ball season', 'Balatonfüred has held its Anna Ball since 1825.'] },
+  { month: 8, day: 20, hu: ['Az ünnepelt király', 'Szent István napja nemzeti ünnep. Az Istvánokat december 26-án is köszöntjük.'], en: ['The king’s day', 'Saint Stephen’s day is a national holiday. István has a second name day on 26 December.'] },
+  { month: 11, day: 25, hu: ['Kopog vagy locsog?', '„Ha Katalin kopog, karácsony locsog.” A fagyos Katalin-nap enyhe karácsonyt ígér.'], en: ['Frost or slush?', '“If Katalin knocks, Christmas splashes.” A frosty Katalin day promises a mild Christmas.'] },
+  { month: 12, day: 6, hu: ['Mikulás', 'Miklós névnapja. Előző este kerülnek a cipők az ablakba.'], en: ['Mikulás', 'Miklós has his day, and Hungarian children put their boots in the window the night before.'] },
+  { month: 12, day: 24, hu: ['Szenteste', 'Karácsony előestéje Ádám és Éva napja.'], en: ['Christmas Eve', 'The day before Christmas belongs to Ádám and Éva.'] },
+].map((stop) => ({ ...stop, names: getEntryByDate(stop.month, stop.day)?.primary ?? [] }));
+
+const walls = [winter, spring, summer, autumn, winter];
+const month = (index: number): string => (hu ? t.months[index - 1].toLocaleLowerCase('hu') : t.months[index - 1]);
+---
+
+<section class="year" aria-labelledby="year-heading" data-year data-lang={lang}>
+  <header class="page-column year-intro">
+    <h2 id="year-heading" class="nx-h2">{hu ? 'Egy év, lapról lapra' : 'A year, sheet by sheet'}</h2>
+    <p class="year-hint">{hu ? 'Görgess, és peregnek a napok.' : 'Scroll and the days come off.'}</p>
+  </header>
+
+  <div class="year-track" data-year-track>
+    <div class="year-stage" data-pinned>
+      <div class="year-walls" aria-hidden="true">
+        {walls.map((wall) => <Image src={wall} alt="" widths={[900, 2000]} sizes="100vw" format="webp" quality={70} loading="lazy" data-wall />)}
+      </div>
+      <div class="year-pad" aria-hidden="true" data-year-pad>
+        <Calendar thickness={1}>
+          <p class="print-top"><span>{month(1)}</span><span></span></p>
+          <p class="print-day">1</p>
+          <p class="print-title" style={sheetStyle(stops[0].names)}>{stops[0].names.map((name) => <a class="hero-name" href={`/name/${encodeURIComponent(name)}`} tabindex="-1">{name}</a>)}{hu ? ' névnapja' : ''}</p>
+        </Calendar>
+      </div>
+      <ol class="year-stops">
+        {stops.map((stop) => (
+          <li class="slip" data-stop={dateKey(stop.month, stop.day)}>
+            <p class="slip-date">
+              <a href={`/day/${dateKey(stop.month, stop.day)}`}>{hu ? `${month(stop.month)} ${stop.day}.` : `${stop.day} ${month(stop.month)}`}</a>
+              <span>{stop.names.join(', ')}</span>
+            </p>
+            <h3>{stop[lang][0]}</h3>
+            <p>{stop[lang][1]}</p>
+          </li>
+        ))}
+        <li class="slip slip-ask" data-stop="12-31">
+          <h3>{hu ? 'És a te napod?' : 'And your day?'}</h3>
+          <p>{hu ? 'Írd be a neved, és megkeresem a lapját.' : 'Type a name and find its sheet.'}</p>
+          <NameSearch lang={lang} id="year-search" />
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>

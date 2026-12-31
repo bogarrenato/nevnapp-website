@@ -5,6 +5,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import UpcomingStrip from '../../components/UpcomingStrip.astro';
+import YearSection from '../../components/YearSection.astro';
+import LetterSection from '../../components/LetterSection.astro';
+import NameCard from '../../components/NameCard.astro';
+import Ending from '../../components/Ending.astro';
 import { strings } from '../../i18n/strings';
 import { getDailyPage } from '../../lib/daily-page';
 import { buildNamedayDatasetSchema } from '../../lib/seo';
@@ -26,33 +30,35 @@ const jsonLd = [
   description={t.description}
   altLangPath="/"
   jsonLd={jsonLd}
+  hideDownloadStrip
 >
   <Hero lang="en" />
   <UpcomingStrip lang="en" />
+  <YearSection lang="en" />
+  <LetterSection lang="en" />
+  <Ending lang="en" />
 
-  <section class="container mx-auto px-6 mt-20 lg:mt-28 grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]" aria-labelledby="direct-answers-heading">
-    <div class="lg:sticky lg:top-28 self-start" data-reveal>
-      <p class="nx-eyebrow text-nx-accent">Quick answers</p>
-      <h2 id="direct-answers-heading" class="nx-h2 mt-3">Today's Hungarian nameday</h2>
-    </div>
+  <div class="desk">
+  <section class="page-column answers" aria-labelledby="direct-answers-heading">
+    <h2 id="direct-answers-heading" class="nx-h2">Today’s Hungarian nameday</h2>
     <div>
-      <dl class="flex flex-col border-b border-nx-line2">
+      <dl class="nx-faq">
         {faqEntries.map((entry, i) => (
-          <div class="flex flex-col gap-2 py-5 lg:py-6 border-t border-nx-line2" data-reveal>
-            <dt class="text-lg lg:text-[1.1875rem] font-semibold leading-snug">{entry.q}</dt>
-            <dd data-daily={i === 0 ? 'answer' : undefined} class="leading-relaxed text-nx-muted">{entry.a}</dd>
+          <div>
+            <dt>{entry.q}</dt>
+            <dd data-daily={i === 0 ? 'answer' : undefined}>{entry.a}</dd>
           </div>
         ))}
       </dl>
-      <p class="mt-5 text-sm leading-relaxed text-nx-subtle" data-reveal>
+      <p class="answers-source">
         Current date: <span data-daily="iso">{today.iso}</span>, Europe/Budapest.
       </p>
     </div>
   </section>
 
-  <section class="container mx-auto px-6 mt-20 lg:mt-28 grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]" aria-labelledby="home-seo-heading">
-    <h2 id="home-seo-heading" class="nx-h2" data-reveal>What's a Hungarian nameday?</h2>
-    <div class="flex flex-col gap-4 text-[1.0625rem] leading-relaxed text-nx-muted text-pretty [&_strong]:text-nx-ink" data-reveal>
+  <section class="page-column answers" aria-labelledby="home-seo-heading">
+    <h2 id="home-seo-heading" class="nx-h2">What's a Hungarian nameday?</h2>
+    <div class="answers-text">
       <p>
         In Hungary, every day of the year is associated with one or two given names —
         a <strong>nameday</strong> (<em>névnap</em>). Family and friends celebrate the
@@ -65,4 +71,12 @@ const jsonLd = [
       </p>
     </div>
   </section>
+
+  </div>
+
+  <NameCard lang="en" />
+
+  <script>
+    import '../../scripts/home';
+  </script>
 </BaseLayout>

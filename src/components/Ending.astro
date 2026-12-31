@@ -1,0 +1,48 @@
+---
+/**
+ * The heap of torn days, and the app standing in it. The sheets are drawn by
+ * CSS from real entries of the calendar; the screen is a real screenshot.
+ */
+import { Image } from 'astro:assets';
+import StoreBadge from './StoreBadge.astro';
+import { strings, type Lang } from '../i18n/strings';
+import { STORE_LINKS } from '../lib/constants';
+import { getEntryByDate } from '../lib/names';
+import appHu from '../assets/paper/app-hu.png';
+import appEn from '../assets/paper/app-en.png';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const hu = lang === 'hu';
+const t = strings[lang];
+
+/** Where each sheet landed: x and y in % of the heap, turn in degrees, and its day. */
+const fallen: Array<[number, number, number, number, number]> = [
+  [4, 34, -24, 2, 7], [15, 18, 14, 5, 25], [24, 40, -8, 9, 5], [33, 12, 31, 4, 24], [41, 30, -16, 10, 15], [58, 14, 19, 6, 24],
+  [66, 36, -11, 2, 19], [76, 16, -29, 8, 1], [86, 33, 12, 11, 19], [95, 20, 27, 7, 13], [9, 60, 18, 3, 12], [20, 66, -13, 12, 13],
+  [31, 58, 9, 6, 21], [44, 64, -5, 1, 21], [56, 60, 15, 9, 29], [68, 66, -19, 4, 11], [80, 58, 7, 10, 28], [91, 64, -14, 5, 9],
+];
+const sheets = fallen.map(([x, y, turn, month, day]) => ({ x, y, turn, day, month: t.monthsShort[month - 1], names: getEntryByDate(month, day)?.primary ?? [] }));
+---
+
+<section class="ending" aria-labelledby="ending-heading">
+  <div class="page-column ending-copy">
+    <h2 id="ending-heading" class="ending-title">{hu ? 'Holnap is lesz egy lap.' : 'There is a sheet for tomorrow, too.'}</h2>
+    <p class="nx-lead">{hu ? 'Az app naponta szól, kinek van névnapja. Ingyen letöltheted.' : 'The app tells you every day whose name day it is. Free to download.'}</p>
+    <div class="ending-stores" role="group" aria-label={hu ? 'Letöltési linkek' : 'Download links'}>
+      <StoreBadge store="apple" href={STORE_LINKS.appStore} lang={lang} />
+      <StoreBadge store="google" href={STORE_LINKS.playStore} lang={lang} />
+    </div>
+  </div>
+  <div class="heap">
+    {sheets.slice(0, 10).map((sheet) => (
+      <div class="leaf" aria-hidden="true" style={`--x:${sheet.x};--y:${sheet.y};--turn:${sheet.turn}deg`}><small>{sheet.month}</small><b>{sheet.day}</b><span>{sheet.names.join(', ')}</span></div>
+    ))}
+    <div class="heap-phone">
+      <Image src={hu ? appHu : appEn} width={640} quality={82} format="webp" loading="lazy" alt={hu ? 'A NévnapTárX app nyitóképernyője: a mai névnap és a következő napok névnapjai.' : 'Home screen of the NévnapTárX app with today’s name day and the days after it.'} />
+    </div>
+    {sheets.slice(10).map((sheet) => (
+      <div class="leaf" aria-hidden="true" style={`--x:${sheet.x};--y:${sheet.y};--turn:${sheet.turn}deg`}><small>{sheet.month}</small><b>{sheet.day}</b><span>{sheet.names.join(', ')}</span></div>
+    ))}
+  </div>
+</section>

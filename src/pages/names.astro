@@ -49,15 +49,14 @@ const jsonLd = [
 <BaseLayout lang="hu" title={title} description={description} jsonLd={jsonLd}>
   <section class="container mx-auto px-6 pt-6 lg:pt-14">
     <header class="max-w-3xl">
-      <p class="nx-eyebrow text-nx-accent nx-rise">Névszótár</p>
-      <h1 class="mt-3 nx-page-title nx-rise" style="--i:1">{t.namesPage.heading}</h1>
+      <h1 class="nx-page-title nx-rise">{t.namesPage.heading}</h1>
       <p class="mt-4 nx-lead nx-rise" style="--i:2">
         {interpolate(t.namesPage.subtitle, { count: String(names.length) })}
       </p>
     </header>
 
     <section class="mt-8 nx-answer max-w-3xl nx-rise" style="--i:3" aria-labelledby="names-summary-heading">
-      <h2 id="names-summary-heading" class="nx-eyebrow font-body text-nx-accent-ink">
+      <h2 id="names-summary-heading" class="nx-eyebrow font-body text-nx-ink">
         Adatbázis összefoglaló
       </h2>
       <p class="mt-3 text-nx-muted leading-relaxed">
@@ -78,7 +77,7 @@ const jsonLd = [
     <div class="mt-10 flex flex-col gap-10 lg:gap-12">
       {letters.map((l) => (
         <section id={`letter-${l}`} class="scroll-mt-16 grid gap-x-8 gap-y-4 lg:grid-cols-[5rem_minmax(0,1fr)]" aria-labelledby={`letter-${l}-heading`} data-jump-section>
-          <h2 id={`letter-${l}-heading`} class="font-extrabold text-5xl lg:text-6xl leading-none tracking-tighter text-nx-accent lg:sticky lg:top-40 self-start">{l}</h2>
+          <h2 id={`letter-${l}-heading`} class="text-6xl lg:text-7xl leading-none lg:sticky lg:top-40 self-start">{l}</h2>
           <ul class="flex flex-wrap gap-2 list-none">
             {groups.get(l)!.map((name) => (
               <li>

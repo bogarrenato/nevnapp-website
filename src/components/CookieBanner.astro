@@ -29,8 +29,6 @@ const t = lang === 'hu' ? {
   catNecBody: 'A weboldal alapvető működéséhez (téma, nyelv, beállítások).',
   catAnaHead: 'Analitikai sütik',
   catAnaBody: 'Anonim forgalmi statisztika (Google Analytics). Nélkülük nem látjuk hogyan használják az oldalt.',
-  privacyLink: 'Adatvédelem',
-  cookieLink: 'Süti szabályzat',
   closeAria: 'Süti banner bezárása',
 } : {
   title: 'Cookie usage',
@@ -43,12 +41,15 @@ const t = lang === 'hu' ? {
   catNecBody: 'Required for basic functionality (theme, language, settings).',
   catAnaHead: 'Analytics cookies',
   catAnaBody: 'Anonymous traffic statistics (Google Analytics). Without these we cannot see how the site is used.',
-  privacyLink: 'Privacy',
-  cookieLink: 'Cookies',
   closeAria: 'Close cookie banner',
 };
 const privacyHref = lang === 'hu' ? '/privacy' : '/en/privacy';
 const cookieHref = lang === 'hu' ? '/cookies' : '/en/cookies';
+// The two documents are links inside the sentence, so the banner stays low
+// enough on a phone to leave today's name in sight.
+const link = (href: string, words: string): string => `<a href="${href}" class="underline text-nx-ink hover:text-nx-accent">${words}</a>`;
+const [privacyWords, cookieWords] = lang === 'hu' ? ['Adatvédelmi tájékoztató', 'Süti szabályzat'] : ['Privacy Policy', 'Cookie Policy'];
+const body = t.body.replace(privacyWords, link(privacyHref, privacyWords)).replace(cookieWords, link(cookieHref, cookieWords));
 ---
 
 <div
@@ -58,25 +59,19 @@ const cookieHref = lang === 'hu' ? '/cookies' : '/en/cookies';
   aria-labelledby="cookie-title"
   aria-describedby="cookie-body"
   style="display:none"
-  class="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:max-w-md z-[60] rounded-3xl border border-nx-line2 bg-nx-s1 text-nx-ink shadow-[var(--nx-shadow)] p-5 md:p-6"
+  class="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:max-w-md z-[60] rounded-3xl border border-nx-line2 bg-nx-s1 text-nx-ink shadow-[var(--nx-shadow)] p-4 sm:p-6"
 >
   <div data-step="intro">
-    <h2 id="cookie-title" class="text-lg font-extrabold tracking-tight">{t.title}</h2>
-    <p id="cookie-body" class="mt-2 text-sm text-nx-muted leading-relaxed">
-      {t.body}
-    </p>
-    <div class="mt-3 flex flex-wrap gap-3 text-xs">
-      <a href={privacyHref} class="underline text-nx-subtle hover:text-nx-accent">{t.privacyLink}</a>
-      <a href={cookieHref} class="underline text-nx-subtle hover:text-nx-accent">{t.cookieLink}</a>
-    </div>
-    <div class="mt-5 flex flex-wrap gap-2">
-      <button type="button" data-action="accept-all" class="flex-1 min-w-[120px] px-4 min-h-11 rounded-full text-sm font-semibold bg-nx-fill hover:bg-[#7d6bff] text-white transition">
+    <h2 id="cookie-title" class="max-sm:sr-only text-lg">{t.title}</h2>
+    <p id="cookie-body" class="sm:mt-2 text-sm text-nx-muted leading-snug" set:html={body} />
+    <div class="mt-3 sm:mt-5 flex flex-wrap gap-2">
+      <button type="button" data-action="accept-all" class="flex-auto min-w-[7.5rem] px-2 sm:px-4 min-h-11 rounded-md text-[0.8125rem] sm:text-sm whitespace-nowrap font-semibold bg-nx-fill hover:bg-[#7d6bff] text-white transition">
         {t.acceptAll}
       </button>
-      <button type="button" data-action="accept-necessary" class="flex-1 min-w-[120px] px-4 min-h-11 rounded-full text-sm font-semibold border border-nx-line2 hover:bg-nx-line transition">
+      <button type="button" data-action="accept-necessary" class="flex-auto min-w-[7.5rem] px-2 sm:px-4 min-h-11 rounded-md text-[0.8125rem] sm:text-sm whitespace-nowrap font-semibold border border-nx-line2 hover:bg-nx-line transition">
         {t.acceptNec}
       </button>
-      <button type="button" data-action="customize" class="w-full px-4 py-2 rounded-full text-xs font-semibold text-nx-subtle hover:text-nx-accent transition">
+      <button type="button" data-action="customize" class="w-full px-4 min-h-9 -mb-2 rounded-md text-xs font-semibold text-nx-subtle hover:text-nx-accent transition">
         {t.customize} →
       </button>
     </div>
@@ -100,7 +95,7 @@ const cookieHref = lang === 'hu' ? '/cookies' : '/en/cookies';
         </div>
       </li>
     </ul>
-    <button type="button" data-action="save-selection" class="mt-5 w-full px-4 min-h-11 rounded-full text-sm font-semibold bg-nx-fill hover:bg-[#7d6bff] text-white transition">
+    <button type="button" data-action="save-selection" class="mt-5 w-full px-4 min-h-11 rounded-md text-sm font-semibold bg-nx-fill hover:bg-[#7d6bff] text-white transition">
       {t.saveSel}
     </button>
   </div>

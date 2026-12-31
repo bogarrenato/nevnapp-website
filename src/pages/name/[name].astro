@@ -8,6 +8,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { strings, interpolate, huArticle } from '../../i18n/strings';
+import Calendar from '../../components/Calendar.astro';
 import DownloadDropdown from '../../components/DownloadDropdown.astro';
 import {
   getAllNames,
@@ -16,6 +17,9 @@ import {
   getRelatedNames,
   isPrimary,
 } from '../../lib/names';
+import { sheetStyle } from '../../lib/daily-page';
+import { shareOfYearLeft } from '../../lib/year-share';
+import { wallStyle } from '../../lib/walls';
 import { getGreetings, KIND_LABELS_HU } from '../../lib/greetings';
 import {
   SEO_IDS,
@@ -39,6 +43,9 @@ const articleLower = article.toLocaleLowerCase('hu');
 const dates = getDatesForName(name);
 const meaning = getDisplayMeaning(name);
 const related = getRelatedNames(name);
+
+/** The sheet on the wall shows the day this name is best known for. */
+const mainDate = dates.find((date) => isPrimary(name, date)) ?? dates[0];
 
 const datesLabel = dates
   .map((e) => `${t.monthsShort[e.month - 1]} ${e.day}.`)
@@ -121,34 +128,40 @@ const jsonLd = [
   robots="noindex,follow"
   hideDownloadStrip
 >
-  <article class="container mx-auto px-6 max-w-3xl pt-3 lg:pt-10">
-    <nav class="nx-crumbs" aria-label={t.namePage.breadcrumbAria}>
-      <ol>
-        <li><a href="/">{t.brand}</a></li>
-        <li aria-hidden="true">›</li>
-        <li><a href="/names">{t.namePage.breadcrumbNames}</a></li>
-        <li aria-hidden="true">›</li>
-        <li aria-current="page">{name}</li>
-      </ol>
-    </nav>
+  <section class="name-hero" style={await wallStyle(mainDate?.month ?? 1)}>
+    <div class="page-column name-hero-inner">
+      <nav class="nx-crumbs" aria-label={t.namePage.breadcrumbAria}>
+        <ol>
+          <li><a href="/">{t.brand}</a></li>
+          <li aria-hidden="true">›</li>
+          <li><a href="/names">{t.namePage.breadcrumbNames}</a></li>
+          <li aria-hidden="true">›</li>
+          <li aria-current="page">{name}</li>
+        </ol>
+      </nav>
+      {mainDate && (
+        <div aria-hidden="true">
+          <Calendar thickness={shareOfYearLeft(mainDate.month, mainDate.day)} priority>
+            <p class="print-top"><span>{t.months[mainDate.month - 1].toLocaleLowerCase('hu')}</span><span></span></p>
+            <p class="print-day">{mainDate.day}</p>
+            <p class="print-title" style={sheetStyle([name])}><span class="hero-name">{name}</span> névnapja</p>
+          </Calendar>
+        </div>
+      )}
+      <div class="name-hero-copy">
+        <h1 class="nx-page-title">{name}</h1>
+        <p class="nx-lead">{interpolate(t.namePage.heading, { name })}</p>
+        <section class="nx-answer" aria-labelledby="quick-answer-heading">
+          <h2 id="quick-answer-heading" class="sr-only">Rövid válasz</h2>
+          <p class="text-lg font-semibold text-nx-ink">{namedayAnswer}</p>
+          <p class="mt-2 text-nx-muted leading-relaxed">{meaningAnswer}</p>
+        </section>
+      </div>
+    </div>
+  </section>
 
-    <header class="mt-4 lg:mt-6">
-      <p class="nx-eyebrow text-nx-accent nx-rise">{t.namePage.eyebrow}</p>
-      <h1 class="mt-3 nx-page-title text-nx-accent nx-rise" style="--i:1">{name}</h1>
-      <p class="mt-4 nx-lead nx-rise" style="--i:2">
-        {interpolate(t.namePage.heading, { name })}
-      </p>
-    </header>
-
-    <section class="mt-8 nx-answer nx-rise" style="--i:3" aria-labelledby="quick-answer-heading">
-      <h2 id="quick-answer-heading" class="nx-eyebrow font-body text-nx-accent-ink">
-        Rövid válasz
-      </h2>
-      <p class="mt-3 text-lg font-semibold text-nx-ink">{namedayAnswer}</p>
-      <p class="mt-2 text-nx-muted leading-relaxed">{meaningAnswer}</p>
-    </section>
-
-    <section class="mt-6 nx-card p-5 sm:p-7" aria-labelledby="dates-heading" data-reveal>
+  <article class="container mx-auto px-6 max-w-3xl pt-12 lg:pt-16">
+    <section class="nx-card p-5 sm:p-7" aria-labelledby="dates-heading" data-reveal>
       <h2 id="dates-heading" class="nx-eyebrow font-body text-nx-subtle">
         {interpolate(t.namePage.datesHeading, { name })}
       </h2>
@@ -210,12 +223,12 @@ const jsonLd = [
         {greetings.map((g) => (
           <li class="nx-card p-5 transition-colors duration-300 hover:border-nx-accent-line" data-reveal>
             <div class="flex items-center justify-between gap-3">
-              <span class="nx-eyebrow text-xs text-nx-accent">
+              <span class="nx-eyebrow text-nx-accent">
                 {KIND_LABELS_HU[g.kind]}
               </span>
               <button
                 type="button"
-                class="copy-btn -my-2 -mr-2 inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full text-[0.8125rem] font-semibold text-nx-muted hover:text-nx-ink hover:bg-nx-line transition-colors cursor-pointer"
+                class="copy-btn -my-2 -mr-2 inline-flex items-center gap-1.5 min-h-11 px-3 rounded-md text-[0.8125rem] font-semibold text-nx-muted hover:text-nx-ink hover:bg-nx-line transition-colors cursor-pointer"
                 data-copy-text={g.text}
                 data-copied-label={t.namePage.copied.replace('✓', '').trim()}
                 aria-label={`${t.namePage.copyGreeting} — ${KIND_LABELS_HU[g.kind]}`}

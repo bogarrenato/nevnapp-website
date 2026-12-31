@@ -10,9 +10,10 @@
  *  - Slots for header / page content / footer
  */
 // Self-hosted variable fonts (latin + latin-ext for ő/ű): no third-party font request.
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/geist';
+import '@fontsource/gloock';
+import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
+import '../styles/paper.css';
 import { strings, SITE_URL, type Lang } from '../i18n/strings';
 import CookieBanner from '../components/CookieBanner.astro';
 import { STORE_LINKS, SOCIAL } from '../lib/constants';
@@ -73,8 +74,8 @@ const jsonLdEntries = jsonLd
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafd" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#08080f" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1317" />
 
     <title>{title}</title>
     <meta name="description" content={metaDescription} />
@@ -124,14 +125,16 @@ const jsonLdEntries = jsonLd
     <link rel="icon" type="image/png" href="/icons/app-icon.png" />
     <link rel="apple-touch-icon" href="/icons/app-icon.png" />
 
-    <!-- Theme bootstrap (no FOUC). Dark is the default; a saved choice wins.
+    <!-- Theme bootstrap (no FOUC). The time of day decides; a saved choice wins.
          `js` enables the scroll-reveal styles; `reveal-all` is the safety net
          that shows everything if the reveal script never runs. -->
     <script is:inline>
       (function () {
         var root = document.documentElement;
-        var theme = 'dark';
-        try { theme = localStorage.getItem('nevnap-theme') || 'dark'; } catch (_) {}
+        // The light follows the visitor's clock: window light by day, lamp light in the evening.
+        var hour = new Date().getHours();
+        var theme = hour >= 7 && hour < 18 ? 'light' : 'dark';
+        try { theme = localStorage.getItem('nevnap-theme') || theme; } catch (_) {}
         if (theme === 'dark') root.classList.add('dark');
         root.classList.add('js');
         setTimeout(function () { if (!root.hasAttribute('data-reveal-ready')) root.classList.add('reveal-all'); }, 2500);

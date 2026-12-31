@@ -46,6 +46,10 @@ export function renderDailyResponse(response, lang, now = new Date()) {
     'phone-notif': daily.hero.phoneNotif,
     'tile-month': daily.hero.tileMonth,
     'tile-day': daily.hero.tileDay,
+    'sheet-month': daily.hero.sheetMonth,
+    'sheet-weekday': daily.hero.sheetWeekday,
+    'letter-text': daily.hero.letterText,
+    'letter-name': daily.hero.letterName,
   };
   const html = {
     'hero-title': hero,
@@ -63,6 +67,7 @@ export function renderDailyResponse(response, lang, now = new Date()) {
       if (key in texts) e.setInnerContent(texts[key]);
       if (key in html) e.setInnerContent(html[key], { html: true });
       if (key === 'hero-date') e.setAttribute('datetime', daily.today.iso);
+      if (key === 'hero-title') e.setAttribute('style', daily.hero.sheetStyle);
       if (key === 'secondary-section') {
         if (daily.secondaryNames.length) e.removeAttribute('hidden'); else e.setAttribute('hidden', '');
       }

@@ -1,6 +1,13 @@
 import { strings, interpolate, type Lang } from '../i18n/strings';
 import { getAllNames, getBudapestCalendarDate, getTodayEntry, getUpcoming } from './names';
+import { getGreetings } from './greetings';
 import { buildFaqSchema, buildWebPageSchema, SEO_IDS } from './seo';
+
+/** Lets the sheet's type size follow the longest name and the number of names. */
+export function sheetStyle(names: string[]): string {
+  const longest = Math.max(4, ...names.map((name) => name.length));
+  return `--letters:${longest};--names:${Math.max(1, names.length)}`;
+}
 
 /** Shared by the static fallback and the request-time Cloudflare renderer. */
 export function getDailyPage(lang: Lang, now = new Date()) {
@@ -43,6 +50,7 @@ export function getDailyPage(lang: Lang, now = new Date()) {
   const dateLabel = lang === 'hu'
     ? `${monthName.toLocaleLowerCase('hu')} ${today.day}.`
     : `${monthName} ${today.day}`;
+  const hu = lang === 'hu';
   const joinedNames = primaryNames.join(lang === 'hu' ? ' és ' : ' & ');
   const hero = {
     kicker: interpolate(t.hero.kicker, { date: dateLabel }),
@@ -53,6 +61,14 @@ export function getDailyPage(lang: Lang, now = new Date()) {
       : t.today.noNameday,
     tileMonth: t.monthsShort[today.month - 1].replace('.', '').toLocaleUpperCase(lang === 'hu' ? 'hu' : 'en'),
     tileDay: String(today.day),
+    // The printed calendar sheet (Calendar.astro).
+    sheetMonth: hu ? monthName.toLocaleLowerCase('hu') : monthName,
+    sheetWeekday: new Intl.DateTimeFormat(t.htmlLang, { weekday: 'long', timeZone: 'UTC' })
+      .format(new Date(Date.UTC(today.year, today.month - 1, today.day))),
+    sheetStyle: sheetStyle(primaryNames),
+    // The greeting on the letter, ready to send to whoever celebrates today.
+    letterName: primaryNames[0] ?? secondaryNames[0] ?? '',
+    letterText: getGreetings(primaryNames[0] ?? secondaryNames[0] ?? '', lang, 1)[0]?.text ?? '',
   };
   const webPageSchema = buildWebPageSchema({
     path: lang === 'hu' ? '/' : '/en', name: pageTitle,

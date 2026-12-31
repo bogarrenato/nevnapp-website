@@ -1,0 +1,24 @@
+---
+/** The torn-off sheet with a name, its day and its meaning. Filled by src/scripts/name-card.ts. */
+import type { Lang } from '../i18n/strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const hu = lang === 'hu';
+---
+
+<dialog class="name-card" data-name-card aria-labelledby="name-card-name">
+  <div class="name-card-sheet" data-card-sheet>
+    <p class="name-card-date" data-card-date></p>
+    <h2 id="name-card-name" class="name-card-name" data-card-name tabindex="-1"></h2>
+    <p class="name-card-when" data-card-when></p>
+    <p class="name-card-meaning" data-card-meaning lang="hu"></p>
+  </div>
+  <div class="name-card-actions">
+    <button type="button" class="paper-btn" data-card-save>{hu ? 'Mentés képként' : 'Save as image'}</button>
+    <button type="button" class="paper-btn paper-btn-quiet" data-card-share>{hu ? 'Megosztás' : 'Share'}</button>
+    <a class="paper-link" href="#koszonto" data-card-greet>{hu ? 'Köszöntőt írok' : 'Write a greeting'}</a>
+    <a class="paper-link" href="/names" data-card-page>{hu ? 'A név oldala' : 'Page of this name'}</a>
+    <button type="button" class="paper-link" data-card-close>{hu ? 'Bezárás' : 'Close'}</button>
+    <p class="name-card-note" role="status" data-card-note></p>
+  </div>
+</dialog>

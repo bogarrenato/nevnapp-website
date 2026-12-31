@@ -1,0 +1,52 @@
+---
+/**
+ * The fallen sheet as a letter: pick a text, sign it, send it with one button.
+ * src/scripts/letter.ts folds it into the envelope and opens the share sheet.
+ * The name, the date and the text follow the day through data-daily hooks.
+ */
+import type { Lang } from '../i18n/strings';
+import { getDailyPage } from '../lib/daily-page';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const hu = lang === 'hu';
+const { hero } = getDailyPage(lang);
+---
+
+<section id="koszonto" class="letter-section page-column" aria-labelledby="letter-heading" data-letter data-lang={lang}>
+  <div class="letter-copy">
+    <h2 id="letter-heading" class="nx-h2">{hu ? 'A letépett lapból levél lesz' : 'A torn sheet makes a letter'}</h2>
+    <p class="nx-lead" data-daily="phone-notif">{hero.phoneNotif}</p>
+    <div class="letter-form" data-needs-js>
+      <label class="letter-field">
+        <span>{hu ? 'Kinek szól?' : 'Who is it for?'}</span>
+        <input type="text" list="nevek" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="24" data-letter-to />
+      </label>
+      <div class="letter-actions">
+        <button type="button" class="paper-btn paper-btn-go" data-letter-send>{hu ? 'Elküldöm' : 'Send it'}</button>
+        <button type="button" class="paper-link" data-letter-next>{hu ? 'Másik szöveget kérek' : 'Another text, please'}</button>
+      </div>
+      <p class="letter-note" role="status" data-letter-note></p>
+    </div>
+  </div>
+
+  <div class="post" data-post>
+    <div class="post-back" aria-hidden="true"></div>
+    <div class="post-flap" data-post-flap aria-hidden="true"></div>
+    <div class="post-letter" data-post-letter>
+      <div class="post-panel post-panel-top" data-panel="top"><p data-daily="phone-date">{hero.phoneDate}</p><p class="post-to" data-daily="letter-name" data-letter-name>{hero.letterName}</p></div>
+      <div class="post-panel" data-panel="middle"><p class="post-text" data-daily="letter-text" data-letter-text>{hero.letterText}</p></div>
+      <div class="post-panel" data-panel="bottom">
+        <label class="post-sign" data-needs-js>
+          <span>{hu ? 'Szeretettel:' : 'With love,'}</span>
+          <input type="text" maxlength="24" autocomplete="given-name" placeholder={hu ? 'a neved' : 'your name'} aria-label={hu ? 'Aláírás' : 'Signature'} data-letter-from />
+        </label>
+      </div>
+    </div>
+    <div class="post-pocket" data-post-pocket aria-hidden="true"></div>
+    <div class="post-face" data-post-face aria-hidden="true">
+      <p class="post-address" data-daily="phone-name" data-letter-address>{hero.phoneName}</p>
+      <span class="post-stamp"><img src="/icons/app-icon.png" alt="" width="52" height="52" loading="lazy" /></span>
+      <span class="post-mark"><span data-daily="sheet-month">{hero.sheetMonth}</span></span>
+    </div>
+  </div>
+</section>
