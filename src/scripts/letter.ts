@@ -1,6 +1,6 @@
 /** The sheet folds into an envelope, and the phone's own share window sends it. */
 import { getGreetings } from '../lib/greetings';
-import { dateText, fillNameList, findName } from './name-card';
+import { datesText, fillNameList, findName } from './name-card';
 import { dayFrom, isCalm, loadYear, monthName, type Lang, type Year } from './pad';
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -36,14 +36,13 @@ export function startLetter(section: HTMLElement, lang: Lang, iso: string): (nam
 
   /** The sheet carries the person's own day; returns whether that is today. */
   const writeDay = (name: string): boolean => {
-    const dates = (year && findName(year, name)?.dates) ?? [];
-    const isToday = dates.some(({ month, day }) => month === today.month && day === today.day);
-    const [own] = isToday ? [today] : dates;
-    const date = own ? dateText(lang, own) : '';
+    const found = year && findName(year, name);
+    const isToday = [...(found?.main ?? []), ...(found?.other ?? [])].some(({ month, day }) => month === today.month && day === today.day);
+    const date = found ? datesText(lang, found.main) : '';
     const words = date ? `${name}${hu ? ' névnapja' : ''}: ${date}` : { hu: 'Írd meg a köszöntőt.', en: 'Write your greeting.' }[lang];
     if (dateLine) dateLine.textContent = isToday ? printed.date : date;
     if (lead) lead.textContent = isToday ? printed.lead : words;
-    if (postmark) postmark.textContent = monthName(lang, (own ?? today).month);
+    if (postmark) postmark.textContent = monthName(lang, (isToday ? today : found?.main[0] ?? today).month);
     return isToday;
   };
 

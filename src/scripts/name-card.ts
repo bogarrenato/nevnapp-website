@@ -5,8 +5,12 @@ const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 1350;
 const QUICK_SHEETS = 3;
 const NOTE_MS = 2600;
+/** More days than this are counted, not listed; the name's page has them all. */
+const LISTED_DAYS = 4;
 
-interface FoundName { name: string; dates: Array<{ month: number; day: number }> }
+interface MonthDay { month: number; day: number }
+/** `main` days are equal: the calendar does not say which one a person keeps. */
+interface FoundName { name: string; main: MonthDay[]; other: MonthDay[] }
 interface CardText { name: string; date: string; when: string; meaning: string }
 
 const fold = (value: string): string => value.trim().toLocaleLowerCase('hu').normalize('NFD').replace(/\p{M}/gu, '');
@@ -16,8 +20,8 @@ export function findName(year: Year, typed: string): FoundName | undefined {
   const wanted = typed.trim().toLocaleLowerCase('hu');
   if (!wanted) return undefined;
   const matches = (isSame: (name: string) => boolean): FoundName | undefined => {
-    const main: FoundName['dates'] = [];
-    const other: FoundName['dates'] = [];
+    const main: MonthDay[] = [];
+    const other: MonthDay[] = [];
     let found = '';
     for (const [key, [primary, secondary]] of Object.entries(year)) {
       const [month, day] = key.split('-').map(Number);
@@ -28,7 +32,8 @@ export function findName(year: Year, typed: string): FoundName | undefined {
       if (first) main.push({ month, day });
       if (second) other.push({ month, day });
     }
-    return found ? { name: found, dates: [...main, ...other] } : undefined;
+    if (!found) return undefined;
+    return main.length ? { name: found, main, other } : { name: found, main: other, other: [] };
   };
   return matches((name) => name.toLocaleLowerCase('hu') === wanted) ?? matches((name) => fold(name) === fold(typed));
 }
@@ -43,7 +48,10 @@ function loadMeanings(): Promise<Record<string, string>> {
 }
 
 export const dateText = (lang: Lang, { month, day }: { month: number; day: number }): string =>
-  lang === 'hu' ? `${monthName(lang, month)} ${day}.` : `${day} ${monthName(lang, month)}`;
+  lang === 'hu' ? `${monthName(lang, month)}\u00a0${day}.` : `${day}\u00a0${monthName(lang, month)}`;
+
+export const datesText = (lang: Lang, dates: MonthDay[]): string =>
+  new Intl.ListFormat(lang, { type: 'conjunction' }).format(dates.map((date) => dateText(lang, date)));
 
 /** The next time this day comes round, counted from today. */
 function nextTime(today: string, { month, day }: { month: number; day: number }): CalendarDay {
@@ -68,7 +76,7 @@ async function spin(pad: Pad, target: CalendarDay, today: string): Promise<void>
 function wrap(context: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = [];
   let line = '';
-  for (const word of text.split(/\s+/)) {
+  for (const word of text.split(/ +/)) {
     const longer = line ? `${line} ${word}` : word;
     if (line && context.measureText(longer).width > width) { lines.push(line); line = word; } else line = longer;
   }
@@ -103,14 +111,16 @@ async function drawCard(text: CardText, grainUrl: string): Promise<Blob> {
     return Math.min(size, (size * (CARD_WIDTH - 160)) / context.measureText(value).width);
   };
   context.font = `600 46px ${body}`;
-  context.fillText(text.date, middle, 190);
+  const dateLines = wrap(context, text.date, CARD_WIDTH - 200);
+  dateLines.forEach((line, i) => context.fillText(line, middle, 220 - (dateLines.length - 1 - i) * 56));
   const size = fit(text.name, 250);
   context.font = `400 ${size}px Gloock, serif`;
   context.fillText(text.name, middle, 480);
   context.font = `600 42px ${body}`;
-  context.fillText(text.when, middle, 575);
+  const whenLines = wrap(context, text.when, CARD_WIDTH - 200);
+  whenLines.forEach((line, i) => context.fillText(line, middle, 575 + i * 56));
   context.font = `400 44px ${body}`;
-  wrap(context, text.meaning, CARD_WIDTH - 240).slice(0, 8).forEach((line, i) => context.fillText(line, middle, 730 + i * 62));
+  wrap(context, text.meaning, CARD_WIDTH - 240).slice(0, 8).forEach((line, i) => context.fillText(line, middle, 674 + whenLines.length * 56 + i * 62));
   context.fillStyle = '#5240e0';
   context.font = `600 38px ${body}`;
   context.fillText('nevnap.app', middle, CARD_HEIGHT - 90);
@@ -167,11 +177,13 @@ export function startNameCard(lang: Lang, places: SearchPlace[], greet: (name: s
       message.append(input.value.trim() ? (hu ? 'Ezt a nevet nem találom a naptárban. ' : 'This name is not in the calendar. ') : (hu ? 'Írj be egy nevet. ' : 'Type a name. '), all);
       return;
     }
-    const [first, ...others] = found.dates;
+    const { main, other } = found;
+    const label = hu ? 'névnapja' : 'name day';
+    const also = other.length > LISTED_DAYS ? ` ${other.length} ${hu ? 'napon' : 'more days'}` : `: ${datesText(lang, other)}`;
     text = {
       name: found.name,
-      date: dateText(lang, first),
-      when: others.length ? (hu ? `névnapja, és még: ${others.map((date) => dateText(lang, date)).join(', ')}` : `name day, and also ${others.map((date) => dateText(lang, date)).join(', ')}`) : (hu ? 'névnapja' : 'name day'),
+      date: datesText(lang, main),
+      when: other.length ? `${label}${hu ? ', és még' : ', and also'}${also}` : label,
       meaning: known[found.name] ?? (hu ? 'Ennek a névnek a jelentését még nem írtuk meg.' : 'We have no meaning for this name yet.'),
     };
     write('date', text.date);
@@ -188,7 +200,8 @@ export function startNameCard(lang: Lang, places: SearchPlace[], greet: (name: s
         pad.root.scrollIntoView({ block: 'center', behavior: isCalm() ? 'auto' : 'smooth' });
         await new Promise((resolve) => window.setTimeout(resolve, isCalm() ? 0 : 500));
       }
-      await spin(pad, pad.current.ahead === undefined ? first : nextTime(today, first), today);
+      const [soonest] = main.map((date) => nextTime(today, date)).sort((a, b) => (a.ahead ?? 0) - (b.ahead ?? 0));
+      await spin(pad, pad.current.ahead === undefined ? { month: soonest.month, day: soonest.day } : soonest, today);
     }
     open(pad?.root.getBoundingClientRect());
   };
