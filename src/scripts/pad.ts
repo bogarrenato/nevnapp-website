@@ -2,30 +2,23 @@
  * Turns a <Calendar> into a pad you can tear: pointer handling, printing the
  * next day, the snapshot that becomes the loose sheet, and the paper sound.
  */
+import { entryOn, type Year } from '../lib/calendar';
+import { dayKey, monthName, weekdayName } from '../lib/dates';
+import { isClassic, nameHref } from '../lib/places';
+import { aheadText, separatorBefore } from '../lib/words';
 import { shareOfYearLeft } from '../lib/year-share';
 import type { PaperStage, Sheet, SheetEvents, SheetSource } from './paper';
+import { texts } from './texts';
 
-export type Lang = 'hu' | 'en';
 /** `ahead` counts days from today; without it the sheet only says whose day it is. */
 export interface CalendarDay { month: number; day: number; weekday?: number; ahead?: number }
-export type Year = Record<string, [string[], string[]]>;
 
-const MONTHS: Record<Lang, string[]> = {
-  hu: ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'],
-  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-};
-const WEEKDAYS: Record<Lang, string[]> = {
-  hu: ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'],
-  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-};
 const DAY_MS = 86_400_000;
 const DRAG_START = 6;
 const PRINT_SCALE_LIMIT = 2;
 const SLOW_FRAMES_LIMIT = 40;
 
 export const isCalm = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const monthName = (lang: Lang, month: number): string => MONTHS[lang][month - 1];
-export const dayKey = (month: number, day: number): string => `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
 /** Plain calendar arithmetic in UTC, so no time zone can move a day. */
 export function dayFrom(iso: string, ahead: number): CalendarDay {
@@ -35,22 +28,18 @@ export function dayFrom(iso: string, ahead: number): CalendarDay {
 
 let year: Promise<Year> | undefined;
 export function loadYear(): Promise<Year> {
-  year ??= fetch('/data/naptar.json').then((response) => {
-    if (!response.ok) throw new Error(`naptar.json ${response.status}`);
+  year ??= fetch(texts.yearFile).then((response) => {
+    if (!response.ok) throw new Error(`${texts.yearFile} ${response.status}`);
     return response.json();
   });
   return year;
 }
 
 /** The sentence on the sheet, split around the names. */
-function sentence(lang: Lang, ahead: number | undefined): [string, string] {
-  if (ahead === undefined) return ['', lang === 'hu' ? 'névnapja' : ''];
-  if (lang === 'en') {
-    if (ahead === 0) return ['Today is', '’s nameday'];
-    return [ahead === 1 ? 'Tomorrow is' : `In ${ahead} days it is`, '’s nameday'];
-  }
-  if (ahead === 0) return ['Ma', 'névnapja van'];
-  return [ahead === 1 ? 'Holnap' : `${ahead} nap múlva`, 'névnapja lesz'];
+function sentence(ahead: number | undefined): string[] {
+  const { sheet } = texts;
+  if (ahead === undefined) return sheet.plain.split('{names}');
+  return (ahead === 0 ? sheet.today : aheadText(sheet, ahead)).split('{names}');
 }
 
 /** Phones that say they have very little memory keep the flat version. */
@@ -120,7 +109,7 @@ export class Pad {
   /** The sheet a click is already tearing: the next click takes the next day. */
   private ripping: Sheet | undefined;
 
-  constructor(readonly root: HTMLElement, private readonly lang: Lang, private readonly today: string) {
+  constructor(readonly root: HTMLElement, private readonly today: string) {
     const print = root.querySelector<HTMLElement>('[data-print]');
     const photo = root.querySelector<HTMLImageElement>('.cal-photo');
     if (!print || !photo) throw new Error('Calendar markup is incomplete');
@@ -139,33 +128,36 @@ export class Pad {
   }
 
   namesOn(day: CalendarDay): string[] {
-    return this.year?.[dayKey(day.month, day.day)]?.[0] ?? [];
+    return this.year ? entryOn(this.year, day).primary : [];
   }
 
   /** Prints a day on the sheet that is on top right now. */
   show(day: CalendarDay): void {
     this.current = day;
     const names = this.namesOn(day);
-    const [lead, end] = sentence(this.lang, day.ahead);
+    const [lead, end] = names.length ? sentence(day.ahead) : [texts.nobody, ''];
     const text = (selector: string, value: string): void => {
       const element = this.print.querySelector(selector);
       if (element) element.textContent = value;
     };
-    text('.print-top span:first-child', monthName(this.lang, day.month));
-    text('.print-top span:last-child', day.weekday === undefined ? '' : WEEKDAYS[this.lang][day.weekday]);
+    text('.print-top span:first-child', monthName(texts.lang, day.month));
+    text('.print-top span:last-child', day.weekday === undefined ? '' : weekdayName(texts.lang, day.weekday));
     text('.print-day', String(day.day));
     const title = this.print.querySelector<HTMLElement>('.print-title');
     if (title) {
-      title.replaceChildren(lead ? `${lead} ` : '');
+      title.replaceChildren(lead);
       names.forEach((name, i) => {
-        if (i > 0) title.append(this.lang === 'hu' ? ' és ' : ' & ');
+        const { text: separator, isHidden } = separatorBefore(i, names.length, texts.and, isClassic(texts));
+        const between = document.createElement('span');
+        between.className = 'sr-only';
+        between.textContent = separator;
         const link = document.createElement('a');
         link.className = 'hero-name';
-        link.href = `/name/${encodeURIComponent(name)}`;
+        link.href = nameHref(texts, name);
         link.textContent = name;
-        title.append(link);
+        title.append(isHidden ? between : separator, link);
       });
-      title.append(this.lang === 'hu' ? ` ${end}` : end);
+      title.append(end);
       title.style.setProperty('--letters', String(Math.max(4, ...names.map((name) => name.length))));
       title.style.setProperty('--names', String(Math.max(1, names.length)));
     }

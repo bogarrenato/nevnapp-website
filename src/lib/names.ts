@@ -12,6 +12,7 @@
 
 import nameDaysData from '../data/nevnapok.json';
 import meaningsData from '../data/name_meanings.json';
+import type { NameCalendar } from './calendar';
 
 export interface NameDayEntry {
   month: number;
@@ -45,6 +46,12 @@ const ENTRIES_BY_DATE: Map<string, NameDayEntry> = new Map();
 for (const entry of NAME_DAYS) {
   ENTRIES_BY_DATE.set(dateKey(entry.month, entry.day), entry);
 }
+
+/** The same calendar in the shape every country has. */
+export const HUNGARIAN_CALENDAR: NameCalendar = {
+  country: 'hu',
+  year: Object.fromEntries(NAME_DAYS.map((entry) => [dateKey(entry.month, entry.day), [entry.primary, entry.secondary]])),
+};
 
 /** name → list of dates (in calendar order). */
 const DATES_BY_NAME: Map<string, NameDayEntry[]> = new Map();
@@ -109,9 +116,9 @@ export function getEntryByDate(month: number, day: number): NameDayEntry | undef
 }
 
 /** Hungarian calendar day for a given instant, independent of the build machine timezone. */
-export function getBudapestCalendarDate(now: Date = new Date()): CalendarDate {
+export function getBudapestCalendarDate(now: Date = new Date(), timeZone = BUDAPEST_TIME_ZONE): CalendarDate {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: BUDAPEST_TIME_ZONE,
+    timeZone,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -154,25 +161,6 @@ export function addCalendarDays(date: CalendarDate, days: number): CalendarDate 
 export function getTodayEntry(now: Date = new Date()): NameDayEntry | undefined {
   const today = getBudapestCalendarDate(now);
   return getEntryByDate(today.month, today.day);
-}
-
-/** Get the next N entries from today (inclusive). */
-export function getUpcoming(n: number, now: Date = new Date()): {
-  date: CalendarDate;
-  entry: NameDayEntry | undefined;
-  daysAhead: number;
-}[] {
-  const out = [];
-  const today = getBudapestCalendarDate(now);
-  for (let i = 0; i < n; i++) {
-    const d = addCalendarDays(today, i);
-    out.push({
-      date: d,
-      entry: getEntryByDate(d.month, d.day),
-      daysAhead: i,
-    });
-  }
-  return out;
 }
 
 /** All dates a name appears on (any form). */

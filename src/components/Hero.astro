@@ -7,63 +7,48 @@
  * functions/_middleware.js rewrites those on every request, so the markup here
  * and the strings in src/lib/daily-page.ts are the contract.
  */
-import { strings, localizedPath, type Lang } from '../i18n/strings';
+import { ui } from '../i18n/ui';
 import Calendar from './Calendar.astro';
 import NameSearch from './NameSearch.astro';
 import StoreBadge from './StoreBadge.astro';
 import { STORE_LINKS } from '../lib/constants';
-import { getDailyPage } from '../lib/daily-page';
+import { nameChipsHtml, type DailyPage } from '../lib/daily-page';
 import { seasonOf, wallStyle } from '../lib/walls';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const t = strings[lang];
-const hu = lang === 'hu';
-
-const daily = getDailyPage(lang);
-const { today, primaryNames, secondaryNames, hero, daysInCurrentYear } = daily;
-const nameHref = (name: string): string => localizedPath(lang, `/name/${encodeURIComponent(name)}`);
+interface Props { daily: DailyPage }
+const { place, today, secondaryNames, hero, daysInCurrentYear, upcoming } = Astro.props.daily;
+const { lang } = place;
+const t = ui[lang];
 
 const dayOfYear = Math.round((Date.UTC(today.year, today.month - 1, today.day) - Date.UTC(today.year, 0, 1)) / 86_400_000);
-const copy = hu
-  ? { lead: 'Holnap', then: 'Tépd le, és ott lesz.', tear: 'Tépd le', back: 'Vissza a mai naphoz', sound: 'Hang', hint: 'Fogd meg a sarkát, és tépd le.' }
-  : { lead: 'Tomorrow:', then: 'Tear it off and see.', tear: 'Tear it off', back: 'Back to today', sound: 'Sound', hint: 'Grab the corner and tear it off.' };
 ---
 
-<section class="wall-hero" data-hero data-lang={lang} data-season={seasonOf(today.month)} style={await wallStyle(today.month)} aria-labelledby="hero-title">
+<section class="wall-hero" data-hero data-season={seasonOf(today.month)} style={await wallStyle(today.month)} aria-labelledby="hero-title">
   <div class="wall-hero-inner">
     <div class="wall-hero-cal">
       <Calendar thickness={1 - dayOfYear / daysInCurrentYear} priority>
         <p class="sr-only"><time data-daily="hero-date" datetime={today.iso}>{hero.kicker}</time></p>
         <p class="print-top" aria-hidden="true"><span data-daily="sheet-month">{hero.sheetMonth}</span><span data-daily="sheet-weekday">{hero.sheetWeekday}</span></p>
         <p class="print-day" data-daily="tile-day" aria-hidden="true">{hero.tileDay}</p>
-        <h1 id="hero-title" data-daily="hero-title" class="print-title" style={hero.sheetStyle}>
-          {primaryNames.length ? (
-            hu ? (
-              <>Ma {primaryNames.map((name, i) => (<>{i > 0 && ' és '}<a class="hero-name" href={nameHref(name)}>{name}</a></>))} névnapja van</>
-            ) : (
-              <>Today is {primaryNames.map((name, i) => (<>{i > 0 && ' & '}<a class="hero-name" href={nameHref(name)}>{name}</a></>))}'s nameday</>
-            )
-          ) : t.hero.titleEmpty}
-        </h1>
+        <h1 id="hero-title" data-daily="hero-title" class="print-title" style={hero.sheetStyle} set:html={hero.titleHtml} />
       </Calendar>
       <div class="cal-controls" data-needs-js>
-        <button type="button" class="paper-btn" data-tear>{copy.tear}</button>
-        <button type="button" class="paper-link" data-back-today hidden>{copy.back}</button>
-        <button type="button" class="paper-link" data-sound aria-pressed="false">{copy.sound}</button>
+        <button type="button" class="paper-btn" data-tear>{t.hero.tear}</button>
+        <button type="button" class="paper-link" data-back-today hidden>{t.hero.back}</button>
+        <button type="button" class="paper-link" data-sound aria-pressed="false">{t.hero.sound}</button>
       </div>
     </div>
 
     <div class="wall-hero-copy">
-      <p class="wall-hero-lead" data-lead>{copy.lead} <span data-upcoming-names="1">{daily.upcoming[0]?.entry?.primary.join(', ')}</span>. <span data-needs-js>{copy.then}</span></p>
-      <NameSearch lang={lang} id="hero-search" />
-      <div class="wall-hero-stores" role="group" aria-label={hu ? 'Az app letöltése' : 'Download the app'}>
+      <p class="wall-hero-lead" data-lead>{t.hero.lead} <span data-upcoming-names="1">{upcoming[0]?.names}</span>. <span data-needs-js>{t.hero.then}</span></p>
+      <NameSearch place={place} id="hero-search" />
+      <div class="wall-hero-stores" role="group" aria-label={t.download.app}>
         <StoreBadge store="apple" href={STORE_LINKS.appStore} lang={lang} />
         <StoreBadge store="google" href={STORE_LINKS.playStore} lang={lang} />
       </div>
       <div class="wall-hero-more" data-daily="secondary-section" hidden={!secondaryNames.length}>
-        <h2>{hu ? 'Ma ünnepel még' : 'Also today'}</h2>
-        <ul data-daily="secondary-links">{secondaryNames.map((name) => (<li><a href={nameHref(name)} class="nx-chip">{name}</a></li>))}</ul>
+        <h2>{t.hero.also}</h2>
+        <ul data-daily="secondary-links" set:html={nameChipsHtml(place, secondaryNames)} />
       </div>
     </div>
   </div>

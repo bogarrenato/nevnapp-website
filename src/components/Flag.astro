@@ -1,0 +1,25 @@
+---
+/** Small drawn flags: emoji flags do not show on Windows. Always decorative, the name stands beside it. */
+import type { Country } from '../lib/places';
+interface Props { code: Country | 'gb' | 'de'; class?: string }
+const { code, class: className } = Astro.props;
+
+const rows = (...colors: string[]): string => colors.map((color, i) => `<path fill="${color}" d="M0 ${(i * 40) / colors.length}h60v${40 / colors.length}H0z"/>`).join('');
+const columns = (...colors: string[]): string => colors.map((color, i) => `<path fill="${color}" d="M${(i * 60) / colors.length} 0h${60 / colors.length}v40H${(i * 60) / colors.length}z"/>`).join('');
+const FLAGS: Record<Props['code'], string> = {
+  hu: rows('#ce2939', '#fff', '#477050'),
+  gb: '<path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="m0 0 60 40M60 0 0 40"/><path stroke="#c8102e" stroke-width="3" d="m0 0 60 40M60 0 0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/>',
+  cz: `${rows('#fff', '#d7141a')}<path fill="#11457e" d="m0 0 30 20L0 40z"/>`,
+  sk: `${rows('#fff', '#0b4ea2', '#ee1c25')}<path fill="#ee1c25" stroke="#fff" stroke-width="1.5" d="M9 9h18v12c0 6-4 9-9 11-5-2-9-5-9-11z"/><path fill="#0b4ea2" d="M11 25c2-3 4-2 4-2 1-2 5-2 6 0 0 0 2-1 4 2-1 3-4 5-7 6-3-1-6-3-7-6z"/><path stroke="#fff" stroke-width="2" d="M18 11v13M14.500 14h7M13 18h10"/>`,
+  pl: rows('#fff', '#dc143c'),
+  gr: '<path fill="#fff" d="M0 0h60v40H0z"/><path stroke="#0d5eaf" stroke-width="4.450" d="M0 2.220h60M0 11.110h60M0 20h60M0 28.890h60M0 37.780h60"/><path fill="#0d5eaf" d="M0 0h22.220v22.220H0z"/><path stroke="#fff" stroke-width="4.450" d="M11.110 0v22.220M0 11.110h22.220"/>',
+  at: rows('#ed2939', '#fff', '#ed2939'),
+  ch: '<path fill="#da291c" d="M0 0h60v40H0z"/><path fill="#fff" d="M26 8h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/>',
+  de: rows('#000', '#d00', '#ffce00'),
+  nl: rows('#ae1c28', '#fff', '#21468b'),
+  be: columns('#000', '#fae042', '#ed2939'),
+  mt: `${columns('#fff', '#cf142b')}<path fill="#b9b9b9" stroke="#cf142b" d="M10 5h4v3h3v4h-3v3h-4v-3H7V8h3z"/>`,
+};
+---
+
+<svg class:list={['flag', className]} viewBox="0 0 60 40" fill="none" aria-hidden="true" focusable="false" set:html={FLAGS[code]} />

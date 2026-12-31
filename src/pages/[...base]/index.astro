@@ -1,0 +1,53 @@
+---
+/** The first page in the other languages and with the name days of the other countries. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeSections from '../../components/HomeSections.astro';
+import { ui } from '../../i18n/ui';
+import { calendarOf } from '../../lib/calendars';
+import { getDailyPage } from '../../lib/daily-page';
+import { FOLLOWED, INDEXED, placeRoutes } from '../../lib/place-routes';
+import { isOwn, type Place } from '../../lib/places';
+
+export const getStaticPaths = placeRoutes;
+interface Props { place: Place }
+const { place } = Astro.props;
+const t = ui[place.lang];
+const daily = getDailyPage(place.lang, new Date(), calendarOf(place.country));
+---
+
+<BaseLayout
+  {...place}
+  title={daily.pageTitle}
+  description={daily.pageDescription}
+  altLangPath="/"
+  jsonLd={[daily.webPageSchema, daily.faqSchema]}
+  robots={isOwn(place) ? INDEXED : FOLLOWED}
+  hideDownloadStrip
+>
+  <HomeSections daily={daily}>
+    <div class="desk">
+      <section class="page-column answers" aria-labelledby="direct-answers-heading">
+        <h2 id="direct-answers-heading" class="nx-h2">{t.faq.heading}</h2>
+        <div>
+          <dl class="nx-faq">
+            {daily.faqEntries.map((entry, i) => (
+              <div>
+                <dt>{entry.q}</dt>
+                <dd data-daily={i === 0 ? 'answer' : undefined}>{entry.a}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="answers-source">{t.faq.date} <span data-daily="iso">{daily.today.iso}</span></p>
+        </div>
+      </section>
+
+      <section class="page-column answers" aria-labelledby="home-seo-heading">
+        <h2 id="home-seo-heading" class="nx-h2">{t.about.heading}</h2>
+        <div class="answers-text">
+          <p>{t.about.p1}</p>
+          <p>{t.about.p2}</p>
+        </div>
+      </section>
+    </div>
+  </HomeSections>
+</BaseLayout>

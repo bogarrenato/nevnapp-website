@@ -1,0 +1,15 @@
+---
+/** Opens the language and name day picker. Works without JavaScript. */
+import Flag from './Flag.astro';
+import { ui } from '../i18n/ui';
+import { isOwn, LANGUAGE_FLAGS, LANGUAGE_NAMES, type Place } from '../lib/places';
+interface Props { place: Place; class?: string }
+const { place, class: className } = Astro.props;
+const t = ui[place.lang];
+const isMixed = !isOwn(place);
+---
+
+<button type="button" popovertarget="place-picker" class:list={['nx-iconbtn place-button', className]} aria-label={`${t.pick.open}: ${LANGUAGE_NAMES[place.lang]}, ${t.countries[place.country]}`}>
+  <Flag code={LANGUAGE_FLAGS[place.lang]} />
+  {isMixed && <Flag code={place.country} class="flag-names" />}
+</button>

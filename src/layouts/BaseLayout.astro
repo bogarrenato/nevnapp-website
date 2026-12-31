@@ -14,17 +14,22 @@ import '@fontsource/gloock';
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
 import '../styles/paper.css';
-import { strings, SITE_URL, type Lang } from '../i18n/strings';
+import { strings, SITE_URL } from '../i18n/strings';
+import { ui } from '../i18n/ui';
+import { isClassic, isOwn, LANGS, LOCALES, pathOf, placeFrom, type Country, type Lang } from '../lib/places';
 import CookieBanner from '../components/CookieBanner.astro';
 import { STORE_LINKS, SOCIAL } from '../lib/constants';
 import { CREATOR_NAME, buildIdentityGraph } from '../lib/seo';
 import Header from '../components/Header.astro';
+import PlacePicker from '../components/PlacePicker.astro';
 import Footer from '../components/Footer.astro';
 import StoreBadge from '../components/StoreBadge.astro';
 import DownloadSheet from '../components/DownloadSheet.astro';
 
 interface Props {
   lang?: Lang;
+  /** Whose name days the page shows. */
+  country?: Country;
   title: string;
   description?: string;
   canonical?: string;
@@ -45,6 +50,7 @@ interface Props {
 
 const {
   lang = 'hu',
+  country = 'hu',
   title,
   description,
   canonical,
@@ -57,7 +63,14 @@ const {
   adsEligible = false,
 } = Astro.props;
 
-const t = strings[lang];
+const t = strings[lang === 'en' ? 'en' : 'hu'];
+const words = ui[lang];
+const place = { lang, country };
+const pageName = `/${placeFrom(Astro.url.pathname).rest.join('/')}`;
+/** The first page exists in every language, each with the name days of its own country. */
+const homes = pageName === '/' && (isClassic(place) || isOwn(place))
+  ? LANGS.filter((code) => code !== lang).map((code) => ({ code, href: pathOf({ lang: code, country: placeFrom(`/${code}`).country }, '/') }))
+  : [];
 const metaDescription = description ?? t.description;
 const url = canonical ?? new URL(Astro.url.pathname, SITE_URL).toString();
 const ogImageUrl = new URL(ogImage, SITE_URL).toString();
@@ -70,7 +83,7 @@ const jsonLdEntries = jsonLd
 ---
 
 <!doctype html>
-<html lang={lang === 'en' ? 'en' : 'hu'}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -95,10 +108,12 @@ const jsonLdEntries = jsonLd
     <link rel="me" href={SOCIAL.tiktok} />
 
     <!-- hreflang alternates -->
-    {altLangPath && lang === 'hu' && (
+    {homes.map(({ code, href }) => <link rel="alternate" hreflang={code} href={new URL(href, SITE_URL).toString()} />)}
+    {homes.length > 0 && <link rel="alternate" hreflang={lang} href={url} />}
+    {!homes.length && altLangPath && lang === 'hu' && (
       <link rel="alternate" hreflang="en" href={new URL(`/en${altLangPath}`, SITE_URL).toString()} />
     )}
-    {altLangPath && lang === 'en' && (
+    {!homes.length && altLangPath && lang === 'en' && (
       <link rel="alternate" hreflang="hu" href={new URL(altLangPath, SITE_URL).toString()} />
     )}
     {defaultLanguageUrl && <link rel="alternate" hreflang="x-default" href={defaultLanguageUrl} />}
@@ -110,8 +125,8 @@ const jsonLdEntries = jsonLd
     <meta property="og:description" content={metaDescription} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:alt" content={imageAlt} />
-    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'hu_HU'} />
-    {altLangPath && <meta property="og:locale:alternate" content={lang === 'en' ? 'hu_HU' : 'en_US'} />}
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : LOCALES[lang].replace('-', '_')} />
+    {altLangPath && isClassic(place) && <meta property="og:locale:alternate" content={lang === 'en' ? 'hu_HU' : 'en_US'} />}
     <meta property="og:site_name" content={t.brand} />
 
     <!-- Twitter -->
@@ -206,10 +221,11 @@ const jsonLdEntries = jsonLd
   </head>
   <body class="font-body">
     <a href="#main" class="skip-link">
-      {lang === 'hu' ? 'Ugrás a fő tartalomhoz' : 'Skip to main content'}
+      {words.skip}
     </a>
 
-    <Header lang={lang} altLangPath={altLangPath} />
+    <Header place={place} />
+    <PlacePicker place={place} page={pageName} altLangPath={altLangPath} />
 
     <main id="main" class="relative" tabindex="-1">
       <slot />
@@ -221,16 +237,12 @@ const jsonLdEntries = jsonLd
         <div class="container mx-auto px-6 py-16 lg:py-24 relative flex flex-col items-center text-center gap-4">
           <img src="/icons/app-icon.png" alt="" width="72" height="72" loading="lazy" class="size-16 lg:size-[4.5rem] rounded-[1.125rem] lg:rounded-[1.25rem] shadow-[0_24px_48px_-16px_rgba(110,91,255,0.8)]" data-reveal />
           <h2 id="download-heading" class="mt-2 max-w-3xl font-extrabold text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.02] tracking-[-0.035em] text-balance" data-reveal>
-            {lang === 'hu'
-              ? 'Töltsd le a NévnapTárX appot ingyen'
-              : 'Download NévnapTárX free'}
+            {words.download.heading}
           </h2>
           <p class="max-w-xl text-[1.0625rem] leading-relaxed text-nx-muted text-pretty" data-reveal>
-            {lang === 'hu'
-              ? '1300+ név napjai, több száz név jelentése és napi értesítés — egy modern app a zsebedben.'
-              : 'Namedays for 1,300+ names, hundreds of name meanings and daily reminders — a modern app in your pocket.'}
+            {words.download.text}
           </p>
-          <div class="mt-3 w-full max-w-sm sm:w-auto sm:max-w-none grid grid-cols-1 min-[22.5rem]:grid-cols-2 gap-2.5 sm:flex sm:gap-3 justify-center" role="group" aria-label={lang === 'hu' ? 'Letöltési linkek' : 'Download links'} data-reveal>
+          <div class="mt-3 w-full max-w-sm sm:w-auto sm:max-w-none grid grid-cols-1 min-[22.5rem]:grid-cols-2 gap-2.5 sm:flex sm:gap-3 justify-center" role="group" aria-label={words.download.links} data-reveal>
             <StoreBadge store="apple" href={STORE_LINKS.appStore} lang={lang} />
             <StoreBadge store="google" href={STORE_LINKS.playStore} lang={lang} />
           </div>
@@ -239,7 +251,7 @@ const jsonLdEntries = jsonLd
     )}
 
     {hideDownloadStrip && <div class="mt-24" aria-hidden="true"></div>}
-    <Footer lang={lang} />
+    <Footer place={place} />
     <DownloadSheet lang={lang} />
     <CookieBanner lang={lang} />
 

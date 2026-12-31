@@ -1,0 +1,41 @@
+---
+/**
+ * Language and name days, chosen separately as in the app. Every choice is a
+ * plain link to the page of that pair, so nothing has to be stored.
+ */
+import Flag from './Flag.astro';
+import { ui } from '../i18n/ui';
+import { COUNTRIES, LANGS, LANGUAGE_FLAGS, LANGUAGE_NAMES, isClassic, pathOf, withLang, type Place } from '../lib/places';
+
+interface Props { place: Place; page: string; altLangPath?: string }
+const { place, page, altLangPath } = Astro.props;
+const t = ui[place.lang];
+
+/** Name list and calendar open in the new choice too; other pages lead to its first page. */
+const hrefOf = (next: Place): string => {
+  const hasPage = page === '/names' || page === '/calendar';
+  if (hasPage && !(next.lang === 'en' && isClassic(next))) return pathOf(next, page);
+  return pathOf(next, isClassic(next) && altLangPath ? altLangPath : '/');
+};
+const languages = LANGS.map((code) => ({ flag: LANGUAGE_FLAGS[code], text: LANGUAGE_NAMES[code], code, href: hrefOf(withLang(place, code)), isCurrent: code === place.lang }));
+const calendars = COUNTRIES.map((code) => ({ flag: code, text: t.countries[code], href: hrefOf({ ...place, country: code }), isCurrent: code === place.country }));
+---
+
+<div id="place-picker" class="place-picker" popover role="dialog" aria-label={t.pick.open}>
+  <div class="place-list">
+    <h2 id="pick-language">{t.pick.language}</h2>
+    <ul aria-labelledby="pick-language">
+      {languages.map(({ flag, text, code, href, isCurrent }) => (
+        <li><a href={href} hreflang={code} lang={code} aria-current={isCurrent ? 'true' : undefined}><Flag code={flag} />{text}</a></li>
+      ))}
+    </ul>
+  </div>
+  <div class="place-list">
+    <h2 id="pick-names">{t.pick.names}</h2>
+    <ul aria-labelledby="pick-names">
+      {calendars.map(({ flag, text, href, isCurrent }) => (
+        <li><a href={href} aria-current={isCurrent ? 'true' : undefined}><Flag code={flag} />{text}</a></li>
+      ))}
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+import type { Ui } from './type';
+import { HU_TEMPLATES } from '../../lib/greetings-hu';
+
+export const hu: Ui = {
+  skip: 'Ugrás a fő tartalomhoz',
+  nav: { main: 'Fő navigáció', mobile: 'Mobil navigáció', today: 'Mai névnap', names: 'Nevek', calendar: 'Naptár', support: 'Támogass', supportOn: 'Támogass a Ko-fi-on', open: 'Navigáció megnyitása', close: 'Navigáció bezárása', look: 'Nyelv és megjelenés' },
+  pick: { open: 'Nyelv és névnapok', language: 'Nyelv', names: 'Névnapok' },
+  theme: 'Sötét mód váltása',
+  download: { short: 'Letöltés', free: 'Töltsd le ingyen', options: 'Letöltési lehetőségek', close: 'Bezárás', ipad: 'iPhone és iPad', links: 'Letöltési linkek', app: 'Az app letöltése', apple: 'Letöltés App Store-ból', google: 'Letöltés Google Play-ről', line: 'Letöltés', heading: 'Töltsd le a NévnapTárX appot ingyen', text: '1300+ név napjai, több száz név jelentése és napi értesítés — egy modern app a zsebedben.' },
+  and: ' és ',
+  sheet: { today: 'Ma {names} névnapja van', tomorrow: 'Holnap {names} névnapja lesz', few: '{n} nap múlva {names} névnapja lesz', later: '{n} nap múlva {names} névnapja lesz', plain: '{names} névnapja' },
+  nobody: 'Nincs névnap',
+  nobodyToday: 'Ma nincs névnap',
+  hero: { kicker: 'Ma — {date}', lead: 'Holnap', then: 'Tépd le, és ott lesz.', tear: 'Tépd le', back: 'Vissza a mai naphoz', sound: 'Hang', next: 'Utána {names}. Tépd tovább.', also: 'Ma ünnepel még' },
+  search: { before: 'Mikor van', after: 'névnapja?', go: 'Megkeresem', missing: 'Ezt a nevet nem találom a naptárban.', empty: 'Írj be egy nevet.', all: 'Itt az összes név.' },
+  week: { heading: 'Közelgő névnapok', full: 'Teljes naptár', tomorrow: 'Holnap', few: '{n} nap', later: '{n} nap' },
+  year: {
+    heading: 'Egy év, lapról lapra', hint: 'Görgess, és peregnek a napok.', askTitle: 'És a te napod?', askText: 'Írd be a neved, és megkeresem a lapját.',
+    stops: [['Az első lap', 'Teli tömbbel indul az új év.'], ['Bálint-nap', 'A szerelmesek ünnepe.'], ['Tavasz', 'Majdnem egyforma hosszú a nappal és az éjszaka.'], ['Szent Iván', 'Most vannak az év legrövidebb éjszakái.'], ['Ősz', 'Megint egyforma a nappal és az éjszaka.'], ['Mikulás', 'Szent Miklós napja.'], ['Szenteste', 'Holnap karácsony.']],
+  },
+  letter: { heading: 'A letépett lapból levél lesz', today: 'Ma', notif: 'Ma {names} névnapja van. Köszöntsd fel!', other: '{name} névnapja: {date}', write: 'Írd meg a köszöntőt.', to: 'Kinek szól?', send: 'Elküldöm', another: 'Másik szöveget kérek', love: 'Szeretettel:', yourName: 'a neved', signature: 'Aláírás', friend: 'Barátom', notYet: 'Még nem ment el. Megvárlak.', copied: 'Kimásoltam a szöveget. Illeszd be az üzenetedbe.', failed: 'A küldés nem sikerült. Jelöld ki a szöveget, és másold ki.' },
+  card: { save: 'Mentés képként', share: 'Megosztás', greet: 'Köszöntőt írok', page: 'A név oldala', close: 'Bezárás', label: 'névnapja', alsoDates: 'névnapja, és még: {dates}', alsoCount: 'névnapja, és még {n} napon', noMeaning: 'Ennek a névnek a jelentését még nem írtuk meg.', saved: 'A kép a letöltések között van.', saveFailed: 'A képet nem sikerült elkészíteni.', linkCopied: 'A név linkjét kimásoltam.', shareFailed: 'A megosztás nem sikerült.' },
+  ending: { heading: 'Holnap is lesz egy lap.', text: 'Az app naponta szól, kinek van névnapja. Ingyen letöltheted.', screen: 'A NévnapTárX app nyitóképernyője: a mai névnap és a következő napok névnapjai.' },
+  meta: { title: 'Mai névnap: {names} — {date}', titleNone: 'Mai névnap — {date}', description: 'Nézd meg, kinek van ma és a következő napokban névnapja, keresd meg a saját neved, és küldj köszöntőt.' },
+  faq: { heading: 'Mai névnap', q1: 'Kinek van ma névnapja?', a1: 'Ma, {date}, {names} névnapja van.', none: 'Ma, {date}, senkinek sincs névnapja a naptárban.', q2: 'Hány név van a naptárban?', a2: '{n} név. Ország: {country}.', q3: 'Hol van a teljes naptár?', a3: 'A Naptár oldalon az év minden napja, a Nevek oldalon minden név ott van ábécérendben.', date: 'Aktuális nap:' },
+  about: { heading: 'Mi a névnap?', p1: 'A naptár legtöbb napjához egy vagy több keresztnév tartozik. Akit így hívnak, azt aznap felköszönti a családja és a barátai.', p2: 'A NévnapTárX névnaptár iPhone-ra és Androidra. Minden nap szól, ki ünnepel, és segít a köszöntésben.' },
+  namesPage: { title: 'Nevek és névnapok: {country}', heading: 'Nevek', text: '{n} név A-tól Z-ig, a névnapjával.', jump: 'Ugrás betű szerint' },
+  calendarPage: { title: 'Névnaptár {year}: {country}', heading: 'Névnaptár', text: 'Az év minden napjának nevei. Koppints egy névre a részletekért.', jump: 'Ugrás hónap szerint' },
+  namePage: { title: '{name} névnapja: {dates}', lead: 'A név napja és jelentése', when: 'Mikor van {name} névnapja?', meaning: 'Mit jelent ez a név?', greetings: 'Névnapi köszöntők', copy: 'Másolás', copied: 'Másolva', unknown: 'Ezt a nevet nem találom a naptárban.' },
+  dayPage: { title: '{date}: {names}', main: 'Névnap', other: 'További nevek ezen a napon', none: 'Ezen a napon nincs név a naptárban.' },
+  footer: { tagline: 'Modern névnap-naptár Magyarországnak', product: 'Termék', explore: 'Felfedezés', social: 'Közösség', today: 'Mai névnap', allNames: 'Összes név', calendar: 'Naptár', blog: 'Blog', legal: 'Jogi információk', about: 'Rólunk', contact: 'Kapcsolat', privacy: 'Adatvédelem', cookies: 'Sütik', terms: 'Felhasználási feltételek', appTerms: 'Mobil app feltételei', appPrivacy: 'Mobil app adatvédelem', cookieSettings: 'Süti beállítások', rights: '© {year} NévnapTárX — Minden jog fenntartva.' },
+  cookie: {
+    title: 'Sütik használata',
+    body: 'Ez a weboldal helyi beállításokat használ a működéshez, hozzájárulásod esetén pedig sütiket a forgalom méréséhez. Az adatkezelés részleteit az {privacy} és a {cookies} tartalmazza.',
+    privacy: 'Adatvédelmi tájékoztató', cookies: 'Süti szabályzat',
+    acceptAll: 'Analitika engedélyezése', acceptNec: 'Csak szükségesek', customize: 'Beállítások', saveSel: 'Választás mentése',
+    catNecHead: 'Szükséges sütik (mindig aktív)', catNecBody: 'A weboldal alapvető működéséhez (téma, nyelv, beállítások).',
+    catAnaHead: 'Analitikai sütik', catAnaBody: 'Anonim forgalmi statisztika (Google Analytics). Nélkülük nem látjuk hogyan használják az oldalt.',
+  },
+  countries: { hu: 'Magyarország', cz: 'Csehország', sk: 'Szlovákia', pl: 'Lengyelország', gr: 'Görögország', at: 'Ausztria', ch: 'Svájc', nl: 'Hollandia', be: 'Belgium', mt: 'Málta' },
+  onlyToday: ['ma', 'mai', 'újra a te napod'],
+  greetings: HU_TEMPLATES,
+};

@@ -3,12 +3,7 @@
  * English landing page for visitors learning about the Hungarian tradition.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Hero from '../../components/Hero.astro';
-import UpcomingStrip from '../../components/UpcomingStrip.astro';
-import YearSection from '../../components/YearSection.astro';
-import LetterSection from '../../components/LetterSection.astro';
-import NameCard from '../../components/NameCard.astro';
-import Ending from '../../components/Ending.astro';
+import HomeSections from '../../components/HomeSections.astro';
 import { strings } from '../../i18n/strings';
 import { getDailyPage } from '../../lib/daily-page';
 import { buildNamedayDatasetSchema } from '../../lib/seo';
@@ -32,12 +27,7 @@ const jsonLd = [
   jsonLd={jsonLd}
   hideDownloadStrip
 >
-  <Hero lang="en" />
-  <UpcomingStrip lang="en" />
-  <YearSection lang="en" />
-  <LetterSection lang="en" />
-  <Ending lang="en" />
-
+  <HomeSections daily={daily}>
   <div class="desk">
   <section class="page-column answers" aria-labelledby="direct-answers-heading">
     <h2 id="direct-answers-heading" class="nx-h2">Today’s Hungarian nameday</h2>
@@ -73,10 +63,5 @@ const jsonLd = [
   </section>
 
   </div>
-
-  <NameCard lang="en" />
-
-  <script>
-    import '../../scripts/home';
-  </script>
+  </HomeSections>
 </BaseLayout>

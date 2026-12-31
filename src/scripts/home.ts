@@ -1,7 +1,10 @@
 /** Home page: wires the calendars, the name search and the letter. */
-import { Pad, dayFrom, loadStage, monthName, sound, type Lang } from './pad';
+import { monthName } from '../lib/dates';
+import { fill } from '../lib/words';
+import { Pad, dayFrom, loadStage, sound } from './pad';
 import { startLetter } from './letter';
 import { startNameCard } from './name-card';
+import { texts } from './texts';
 import { startYear } from './year';
 
 const NUDGE_DELAY_MS = 1600;
@@ -11,8 +14,7 @@ const block = hero?.querySelector<HTMLElement>('[data-cal]');
 const iso = hero?.querySelector<HTMLTimeElement>('time[data-daily="hero-date"]')?.dateTime;
 
 if (hero && block && iso) {
-  const lang: Lang = hero.dataset.lang === 'en' ? 'en' : 'hu';
-  const pad = new Pad(block, lang, iso);
+  const pad = new Pad(block, iso);
   const back = hero.querySelector<HTMLButtonElement>('[data-back-today]');
   const announce = hero.querySelector<HTMLElement>('[data-announce]');
   const tear = hero.querySelector<HTMLButtonElement>('[data-tear]');
@@ -24,10 +26,10 @@ if (hero && block && iso) {
       if (isToday && document.activeElement === back) tear?.focus({ preventScroll: true });
       back.hidden = isToday;
     }
-    const after = pad.namesOn(dayFrom(iso, (day.ahead ?? 0) + 1)).join(', ');
+    const after = pad.namesOn(dayFrom(iso, (day.ahead ?? 0) + 1)).join(', ') || texts.nobody;
     if (isToday) lead?.replaceChildren(...leadToday);
-    else if (lead) lead.textContent = lang === 'hu' ? `Utána ${after}. Tépd tovább.` : `Next: ${after}. Keep tearing.`;
-    if (announce) announce.textContent = `${monthName(lang, day.month)} ${day.day}. ${pad.namesOn(day).join(', ')}`;
+    else if (lead) lead.textContent = fill(texts.hero.next, { names: after });
+    if (announce) announce.textContent = `${monthName(texts.lang, day.month)} ${day.day}. ${pad.namesOn(day).join(', ') || texts.nobody}`;
   };
   tear?.addEventListener('click', () => { void pad.rip(); });
   back?.addEventListener('click', () => { void pad.rip(dayFrom(iso, 0)); });
@@ -36,10 +38,10 @@ if (hero && block && iso) {
   });
 
   const year = document.querySelector<HTMLElement>('[data-year]');
-  const yearPad = year ? startYear(year, lang) : undefined;
+  const yearPad = year ? startYear(year) : undefined;
   const letter = document.querySelector<HTMLElement>('[data-letter]');
-  const greet = letter ? startLetter(letter, lang, iso) : (): void => undefined;
-  startNameCard(lang, Array.from(document.querySelectorAll<HTMLFormElement>('[data-name-search]')).map((form) => ({
+  const greet = letter ? startLetter(letter, iso) : (): void => undefined;
+  startNameCard(Array.from(document.querySelectorAll<HTMLFormElement>('[data-name-search]')).map((form) => ({
     form,
     today: iso,
     pad: hero.contains(form) ? pad : yearPad,

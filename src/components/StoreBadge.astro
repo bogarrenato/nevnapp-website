@@ -11,7 +11,8 @@
  *  - `aria-label` describes the destination for screen readers
  */
 import StoreIcon from './StoreIcon.astro';
-import type { Lang } from '../i18n/strings';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../lib/places';
 
 interface Props {
   store: 'apple' | 'google';
@@ -22,24 +23,15 @@ interface Props {
 }
 const { store, href, lang, class: className = '' } = Astro.props;
 
-const labelByLang = {
-  apple: { hu: 'Letöltés App Store-ból', en: 'Download on the App Store' },
-  google: { hu: 'Letöltés Google Play-ről', en: 'Get it on Google Play' },
-} as const;
-
-const lineByLang = {
-  hu: 'Letöltés',
-  en: 'Get it on',
-} as const;
-
+const t = ui[lang].download;
 const storeName = store === 'apple' ? 'App Store' : 'Google Play';
-const label = labelByLang[store][lang];
+const label = t[store];
 ---
 
 <a href={href} rel="noopener" aria-label={label} class:list={['nx-store', className]}>
   <StoreIcon store={store} class="size-6 shrink-0" />
   <span>
-    <small>{lineByLang[lang]}</small>
+    <small>{t.line}</small>
     <strong>{storeName}</strong>
   </span>
 </a>

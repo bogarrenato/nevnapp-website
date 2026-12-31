@@ -1,5 +1,10 @@
 /** Name search → the calendar spins to the day → the sheet becomes a card. */
-import { Pad, dayFrom, dayKey, isCalm, loadYear, monthName, type CalendarDay, type Lang, type Year } from './pad';
+import { findName, fold, namesIn } from '../lib/calendar';
+import { dayKey, datesText, type MonthDay } from '../lib/dates';
+import { NAME_LOCALES, nameHref } from '../lib/places';
+import { fill } from '../lib/words';
+import { Pad, dayFrom, isCalm, loadYear, type CalendarDay } from './pad';
+import { texts } from './texts';
 
 const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 1350;
@@ -8,53 +13,19 @@ const NOTE_MS = 2600;
 /** More days than this are counted, not listed; the name's page has them all. */
 const LISTED_DAYS = 4;
 
-interface MonthDay { month: number; day: number }
-/** `main` days are equal: the calendar does not say which one a person keeps. */
-interface FoundName { name: string; main: MonthDay[]; other: MonthDay[] }
 interface CardText { name: string; date: string; when: string; meaning: string }
-
-const fold = (value: string): string => value.trim().toLocaleLowerCase('hu').normalize('NFD').replace(/\p{M}/gu, '');
-
-/** Exact spelling first (Ádám is not Adam), then the forgiving, accent-less one. */
-export function findName(year: Year, typed: string): FoundName | undefined {
-  const wanted = typed.trim().toLocaleLowerCase('hu');
-  if (!wanted) return undefined;
-  const matches = (isSame: (name: string) => boolean): FoundName | undefined => {
-    const main: MonthDay[] = [];
-    const other: MonthDay[] = [];
-    let found = '';
-    for (const [key, [primary, secondary]] of Object.entries(year)) {
-      const [month, day] = key.split('-').map(Number);
-      const isHere = (name: string): boolean => (found ? name === found : isSame(name));
-      const first = primary.find(isHere);
-      const second = first ? undefined : secondary.find(isHere);
-      found ||= first ?? second ?? '';
-      if (first) main.push({ month, day });
-      if (second) other.push({ month, day });
-    }
-    if (!found) return undefined;
-    return main.length ? { name: found, main, other } : { name: found, main: other, other: [] };
-  };
-  return matches((name) => name.toLocaleLowerCase('hu') === wanted) ?? matches((name) => fold(name) === fold(typed));
-}
 
 let meanings: Promise<Record<string, string>> | undefined;
 function loadMeanings(): Promise<Record<string, string>> {
-  meanings ??= fetch('/data/jelentesek.json').then((response) => {
-    if (!response.ok) throw new Error(`jelentesek.json ${response.status}`);
+  meanings ??= fetch(texts.meaningsFile).then((response) => {
+    if (!response.ok) throw new Error(`${texts.meaningsFile} ${response.status}`);
     return response.json();
   });
   return meanings;
 }
 
-export const dateText = (lang: Lang, { month, day }: { month: number; day: number }): string =>
-  lang === 'hu' ? `${monthName(lang, month)}\u00a0${day}.` : `${day}\u00a0${monthName(lang, month)}`;
-
-export const datesText = (lang: Lang, dates: MonthDay[]): string =>
-  new Intl.ListFormat(lang, { type: 'conjunction' }).format(dates.map((date) => dateText(lang, date)));
-
 /** The next time this day comes round, counted from today. */
-function nextTime(today: string, { month, day }: { month: number; day: number }): CalendarDay {
+function nextTime(today: string, { month, day }: MonthDay): CalendarDay {
   for (let ahead = 0; ahead < 366 * 4; ahead++) {
     const candidate = dayFrom(today, ahead);
     if (candidate.month === month && candidate.day === day) return candidate;
@@ -102,19 +73,19 @@ async function drawCard(text: CardText, grainUrl: string): Promise<Blob> {
   context.fillStyle = light;
   context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
-  const body = '"Hanken Grotesk Variable", sans-serif';
+  const body = '"Hanken Grotesk Variable", system-ui, sans-serif';
   context.fillStyle = '#17111a';
   context.textAlign = 'center';
   const middle = CARD_WIDTH / 2;
   const fit = (value: string, size: number): number => {
-    context.font = `400 ${size}px Gloock, serif`;
+    context.font = `400 ${size}px Gloock, Georgia, serif`;
     return Math.min(size, (size * (CARD_WIDTH - 160)) / context.measureText(value).width);
   };
   context.font = `600 46px ${body}`;
   const dateLines = wrap(context, text.date, CARD_WIDTH - 200);
   dateLines.forEach((line, i) => context.fillText(line, middle, 220 - (dateLines.length - 1 - i) * 56));
   const size = fit(text.name, 250);
-  context.font = `400 ${size}px Gloock, serif`;
+  context.font = `400 ${size}px Gloock, Georgia, serif`;
   context.fillText(text.name, middle, 480);
   context.font = `600 42px ${body}`;
   const whenLines = wrap(context, text.when, CARD_WIDTH - 200);
@@ -129,11 +100,11 @@ async function drawCard(text: CardText, grainUrl: string): Promise<Blob> {
 
 interface SearchPlace { form: HTMLFormElement; pad?: Pad; today?: string }
 
-export function startNameCard(lang: Lang, places: SearchPlace[], greet: (name: string) => void): void {
+export function startNameCard(places: SearchPlace[], greet: (name: string) => void): void {
   const card = document.querySelector<HTMLDialogElement>('[data-name-card]');
   const sheet = card?.querySelector<HTMLElement>('[data-card-sheet]');
   if (!card || !sheet) return;
-  const hu = lang === 'hu';
+  const { lang, card: words } = texts;
   const part = (name: string): HTMLElement | null => card.querySelector<HTMLElement>(`[data-card-${name}]`);
   const write = (name: string, value: string): void => { const element = part(name); if (element) element.textContent = value; };
   let text: CardText = { name: '', date: '', when: '', meaning: '' };
@@ -144,7 +115,7 @@ export function startNameCard(lang: Lang, places: SearchPlace[], greet: (name: s
   };
   const image = (): Promise<Blob> => drawCard(text, getComputedStyle(sheet).getPropertyValue('--grain-url').trim().replace(/^url\(["']?|["']?\)$/g, ''));
   const fileName = (): string => `${fold(text.name)}-nevnap.png`;
-  const pageUrl = (): string => `https://nevnap.app/name/${encodeURIComponent(text.name)}`;
+  const pageUrl = (): string => `https://nevnap.app${nameHref(texts, text.name)}`;
 
   const open = (from?: DOMRect): void => {
     card.showModal();
@@ -172,19 +143,18 @@ export function startNameCard(lang: Lang, places: SearchPlace[], greet: (name: s
     if (!found) {
       if (!message) return;
       const all = document.createElement('a');
-      all.href = '/names';
-      all.textContent = hu ? 'Itt az összes név.' : 'See all names.';
-      message.append(input.value.trim() ? (hu ? 'Ezt a nevet nem találom a naptárban. ' : 'This name is not in the calendar. ') : (hu ? 'Írj be egy nevet. ' : 'Type a name. '), all);
+      all.href = texts.namesHref;
+      all.textContent = texts.search.all;
+      message.append(`${input.value.trim() ? texts.search.missing : texts.search.empty} `, all);
       return;
     }
     const { main, other } = found;
-    const label = hu ? 'névnapja' : 'name day';
-    const also = other.length > LISTED_DAYS ? ` ${other.length} ${hu ? 'napon' : 'more days'}` : `: ${datesText(lang, other)}`;
+    const also = other.length > LISTED_DAYS ? fill(words.alsoCount, { n: other.length }) : fill(words.alsoDates, { dates: datesText(lang, other) });
     text = {
       name: found.name,
       date: datesText(lang, main),
-      when: other.length ? `${label}${hu ? ', és még' : ', and also'}${also}` : label,
-      meaning: known[found.name] ?? (hu ? 'Ennek a névnek a jelentését még nem írtuk meg.' : 'We have no meaning for this name yet.'),
+      when: other.length ? also : words.label,
+      meaning: known[found.name] ?? words.noMeaning,
     };
     write('date', text.date);
     write('name', text.name);
@@ -192,7 +162,7 @@ export function startNameCard(lang: Lang, places: SearchPlace[], greet: (name: s
     write('meaning', text.meaning);
     sheet.style.setProperty('--letters', String(Math.max(5, text.name.length)));
     const page = part('page');
-    if (page) page.setAttribute('href', `/name/${encodeURIComponent(text.name)}`);
+    if (page) page.setAttribute('href', nameHref(texts, text.name));
     input.blur();
     if (pad && today) {
       const box = pad.root.getBoundingClientRect();
@@ -211,7 +181,7 @@ export function startNameCard(lang: Lang, places: SearchPlace[], greet: (name: s
       event.preventDefault();
       place.form.toggleAttribute('data-busy', true);
       search(place)
-        .catch(() => { window.location.href = '/names'; })
+        .catch(() => { window.location.href = texts.namesHref; })
         .finally(() => place.form.removeAttribute('data-busy'));
     });
     // The list of names is only needed by those who start typing.
@@ -228,22 +198,22 @@ export function startNameCard(lang: Lang, places: SearchPlace[], greet: (name: s
       link.download = fileName();
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(link.href), NOTE_MS);
-      note(hu ? 'A kép a letöltések között van.' : 'The image is in your downloads.');
-    }).catch(() => note(hu ? 'A képet nem sikerült elkészíteni.' : 'The image could not be made.'));
+      note(words.saved);
+    }).catch(() => note(words.saveFailed));
   });
   part('share')?.addEventListener('click', () => {
     image().then(async (blob) => {
       const file = new File([blob], fileName(), { type: 'image/png' });
-      const words = `${text.name}: ${text.date}`;
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: `${words} ${pageUrl()}` });
-      else if (navigator.share) await navigator.share({ title: words, url: pageUrl() });
+      const title = `${text.name}: ${text.date}`;
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: `${title} ${pageUrl()}` });
+      else if (navigator.share) await navigator.share({ title, url: pageUrl() });
       else {
         await navigator.clipboard.writeText(pageUrl());
-        note(hu ? 'A név linkjét kimásoltam.' : 'The link is copied.');
+        note(words.linkCopied);
       }
     }).catch((error: unknown) => {
       if (error instanceof DOMException && error.name === 'AbortError') return;
-      note(hu ? 'A megosztás nem sikerült.' : 'Sharing did not work.');
+      note(words.shareFailed);
     });
   });
 }
@@ -253,8 +223,7 @@ export async function fillNameList(): Promise<void> {
   const list = document.createElement('datalist');
   list.id = 'nevek';
   document.body.append(list);
-  const names = new Set(Object.values(await loadYear()).flat(2));
-  list.append(...[...names].sort((a, b) => a.localeCompare(b, 'hu')).map((name) => {
+  list.append(...namesIn(await loadYear(), NAME_LOCALES[texts.country]).map((name) => {
     const option = document.createElement('option');
     option.value = name;
     return option;

@@ -8,12 +8,16 @@
  *  - Each grouping uses <h2> (visually small) so SR users can jump by heading
  *  - Social icons are aria-hidden; surrounding text names the platform
  */
-import { strings, localizedPath, interpolate, type Lang } from '../i18n/strings';
+import { strings } from '../i18n/strings';
+import { ui } from '../i18n/ui';
+import { legalPath, pathOf, type Place } from '../lib/places';
+import { fill } from '../lib/words';
 import { STORE_LINKS, SOCIAL, BRAND } from '../lib/constants';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const t = strings[lang];
+interface Props { place: Place }
+const { place } = Astro.props;
+const { lang } = place;
+const t = ui[lang].footer;
 const year = new Date().getFullYear();
 ---
 
@@ -23,32 +27,32 @@ const year = new Date().getFullYear();
       <div class="col-span-2 lg:col-span-1 flex flex-col gap-3">
         <div class="flex items-center gap-2.5">
           <img src="/icons/app-icon.png" alt="" width="36" height="36" loading="lazy" class="rounded-[0.625rem]" />
-          <span class="font-display text-[1.1875rem] font-bold tracking-tight">{t.brand}</span>
+          <span class="font-display text-[1.1875rem] font-bold tracking-tight">{strings.hu.brand}</span>
         </div>
-        <p class="text-[0.9375rem] text-nx-muted">{t.footer.tagline}</p>
+        <p class="text-[0.9375rem] text-nx-muted">{t.tagline}</p>
       </div>
 
       <nav aria-labelledby="footer-product" class="text-[0.9375rem]">
-        <h2 id="footer-product" class="nx-footer-heading">{t.footer.sections.product}</h2>
+        <h2 id="footer-product" class="nx-footer-heading">{t.product}</h2>
         <ul class="list-none">
           <li><a href={STORE_LINKS.appStore} rel="noopener" class="nx-footer-link">App Store</a></li>
           <li><a href={STORE_LINKS.playStore} rel="noopener" class="nx-footer-link">Google Play</a></li>
-          <li><a href={localizedPath(lang, '/')} class="nx-footer-link">{t.footer.links.today}</a></li>
+          <li><a href={pathOf(place, '/')} class="nx-footer-link">{t.today}</a></li>
         </ul>
       </nav>
 
       <nav aria-labelledby="footer-explore" class="text-[0.9375rem]">
-        <h2 id="footer-explore" class="nx-footer-heading">{t.footer.sections.explore}</h2>
+        <h2 id="footer-explore" class="nx-footer-heading">{t.explore}</h2>
         <ul class="list-none">
-          <li><a href={localizedPath(lang, '/names')} class="nx-footer-link">{t.footer.links.allNames}</a></li>
-          <li><a href={localizedPath(lang, '/calendar')} class="nx-footer-link">{t.footer.links.calendar}</a></li>
-          <li><a href="/blog" class="nx-footer-link">{lang === 'hu' ? 'Blog' : 'Blog (Hungarian)'}</a></li>
+          <li><a href={pathOf(place, '/names')} class="nx-footer-link">{t.allNames}</a></li>
+          <li><a href={pathOf(place, '/calendar')} class="nx-footer-link">{t.calendar}</a></li>
+          <li><a href="/blog" class="nx-footer-link">{t.blog}</a></li>
           {lang === 'hu' && <li><a href="/adatbazis" class="nx-footer-link">Adatbázis és források</a></li>}
         </ul>
       </nav>
 
       <nav aria-labelledby="footer-social" class="col-span-2 lg:col-span-1 text-[0.9375rem]">
-        <h2 id="footer-social" class="nx-footer-heading">{t.footer.sections.social}</h2>
+        <h2 id="footer-social" class="nx-footer-heading">{t.social}</h2>
         <ul class="list-none grid grid-cols-2 gap-x-4 lg:grid-cols-1">
           <li>
             <a href={SOCIAL.tiktok} rel="me noopener" class="nx-footer-link gap-2">
@@ -76,23 +80,23 @@ const year = new Date().getFullYear();
     </div>
 
     <!-- Legal & Compliance Links -->
-    <nav aria-label={lang === 'hu' ? 'Jogi információk' : 'Legal'} class="pt-4 lg:pt-6 border-t border-nx-line grid grid-cols-2 gap-x-4 text-sm lg:flex lg:flex-wrap lg:gap-x-5 lg:text-[0.8125rem]">
-      <a href={lang === 'hu' ? '/about' : '/en/about'} class="nx-footer-link">{lang === 'hu' ? 'Rólunk' : 'About'}</a>
-      <a href={lang === 'hu' ? '/contact' : '/en/contact'} class="nx-footer-link">{lang === 'hu' ? 'Kapcsolat' : 'Contact'}</a>
-      <a href={lang === 'hu' ? '/privacy' : '/en/privacy'} class="nx-footer-link">{lang === 'hu' ? 'Adatvédelem' : 'Privacy Policy'}</a>
-      <a href={lang === 'hu' ? '/cookies' : '/en/cookies'} class="nx-footer-link">{lang === 'hu' ? 'Sütik' : 'Cookies'}</a>
-      <a href={lang === 'hu' ? '/terms' : '/en/terms'} class="nx-footer-link">{lang === 'hu' ? 'Felhasználási feltételek' : 'Terms of Service'}</a>
-      <a href={lang === 'hu' ? '/app-terms' : '/en/app-terms'} class="nx-footer-link">{lang === 'hu' ? 'Mobil app feltételei' : 'App Terms'}</a>
-      <a href={lang === 'hu' ? '/app-privacy' : '/en/app-privacy'} class="nx-footer-link">{lang === 'hu' ? 'Mobil app adatvédelem' : 'App Privacy'}</a>
+    <nav aria-label={t.legal} class="pt-4 lg:pt-6 border-t border-nx-line grid grid-cols-2 gap-x-4 text-sm lg:flex lg:flex-wrap lg:gap-x-5 lg:text-[0.8125rem]">
+      <a href={legalPath(lang, '/about')} class="nx-footer-link">{t.about}</a>
+      <a href={legalPath(lang, '/contact')} class="nx-footer-link">{t.contact}</a>
+      <a href={legalPath(lang, '/privacy')} class="nx-footer-link">{t.privacy}</a>
+      <a href={legalPath(lang, '/cookies')} class="nx-footer-link">{t.cookies}</a>
+      <a href={legalPath(lang, '/terms')} class="nx-footer-link">{t.terms}</a>
+      <a href={legalPath(lang, '/app-terms')} class="nx-footer-link">{t.appTerms}</a>
+      <a href={legalPath(lang, '/app-privacy')} class="nx-footer-link">{t.appPrivacy}</a>
       {lang === 'hu' && <a href="/adatbazis" class="nx-footer-link">Adatbázis és források</a>}
       {lang === 'hu' && <a href="/impresszum" class="nx-footer-link">Impresszum</a>}
       <button type="button" class="nx-footer-link cursor-pointer text-left" onclick="window.nevnapConsent?.reopen()">
-        {lang === 'hu' ? 'Süti beállítások' : 'Cookie settings'}
+        {t.cookieSettings}
       </button>
     </nav>
 
     <div class="text-[0.8125rem] text-nx-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-x-6 gap-y-1.5">
-      <p>{interpolate(t.footer.copyright, { year })}</p>
+      <p>{fill(t.rights, { year })}</p>
       <p>
         Made with <span class="text-coral-500" aria-hidden="true">♥</span><span class="sr-only">love</span> in Budapest — <a href="https://nevnap.app" class="hover:text-nx-ink transition-colors">nevnap.app</a>
       </p>

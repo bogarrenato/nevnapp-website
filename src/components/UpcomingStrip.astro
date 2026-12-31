@@ -13,49 +13,33 @@
  *
  * The data-upcoming-* hooks are rewritten per request by functions/_middleware.js.
  */
-import { strings, localizedPath, interpolate, type Lang } from '../i18n/strings';
-import { UPCOMING_DAYS_COUNT } from '../lib/constants';
-import { getUpcoming, dateKey } from '../lib/names';
+import { ui } from '../i18n/ui';
+import { pathOf } from '../lib/places';
+import type { DailyPage } from '../lib/daily-page';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const t = strings[lang];
-const hu = lang === 'hu';
-
-// 1 (tomorrow) … N (next week)
-const upcoming = getUpcoming(UPCOMING_DAYS_COUNT + 1).slice(1);
+interface Props { daily: DailyPage }
+const { place, upcoming } = Astro.props.daily;
+const t = ui[place.lang].week;
 ---
 
 <section class="page-column week" aria-labelledby="upcoming-heading">
   <div class="week-head">
-    <h2 id="upcoming-heading" class="nx-h2">{t.today.upcomingHeading}</h2>
-    <a href={localizedPath(lang, '/calendar')} class="paper-link">{hu ? 'Teljes naptár' : 'Full calendar'}</a>
+    <h2 id="upcoming-heading" class="nx-h2">{t.heading}</h2>
+    <a href={pathOf(place, '/calendar')} class="paper-link">{t.full}</a>
   </div>
 
   <ul class="week-sheets">
-    {upcoming.map((u) => {
-      const dayLabel = u.daysAhead === 1
-        ? t.upcoming.tomorrow
-        : interpolate(t.upcoming.inDays, { n: u.daysAhead });
-      const monthLabel = t.monthsShort[u.date.month - 1];
-      const dateLabel = `${monthLabel} ${u.date.day}.`;
-      const names = u.entry?.primary ?? [];
-      const namesText = names.length ? names.join(', ') : (hu ? 'Nincs névnap' : 'No nameday');
-      const href = names[0]
-        ? localizedPath(lang, `/name/${encodeURIComponent(names[0])}`)
-        : localizedPath(lang, `/day/${dateKey(u.date.month, u.date.day)}`);
-      return (
-        <li>
-          <a data-upcoming-link={u.daysAhead} href={href} class="week-sheet" aria-label={`${dayLabel}, ${dateLabel} — ${namesText}`}>
-            <span class="week-when">{dayLabel}</span>
-            <time data-upcoming-date={u.daysAhead} datetime={u.date.iso}>
-              <span data-upcoming-day={u.daysAhead} class="week-day">{u.date.day}</span>
-              <span data-upcoming-mon={u.daysAhead} class="week-month">{monthLabel}</span>
-            </time>
-            <span data-upcoming-names={u.daysAhead} class="week-names">{namesText}</span>
-          </a>
-        </li>
-      );
-    })}
+    {upcoming.map(({ date, daysAhead, href, label, month, names, when }) => (
+      <li>
+        <a data-upcoming-link={daysAhead} href={href} class="week-sheet" aria-label={label}>
+          <span class="week-when">{when}</span>
+          <time data-upcoming-date={daysAhead} datetime={date.iso}>
+            <span data-upcoming-day={daysAhead} class="week-day">{date.day}</span>
+            <span data-upcoming-mon={daysAhead} class="week-month">{month}</span>
+          </time>
+          <span data-upcoming-names={daysAhead} class="week-names">{names}</span>
+        </a>
+      </li>
+    ))}
   </ul>
 </section>

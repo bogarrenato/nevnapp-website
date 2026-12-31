@@ -2,8 +2,8 @@
 /**
  * Sticky site header.
  *
- *  - lg and up: brand · primary nav · support pill · language · theme · download
- *  - below lg: brand · download · support (icon) · menu button
+ *  - lg and up: brand · primary nav · support pill · language and names · theme · download
+ *  - below lg: brand · language and names · download · support (icon) · menu button
  *
  * The support (Ko-fi) link is part of the bar at every width, right beside
  * the menu button on small screens. The mobile menu is a panel anchored to
@@ -14,39 +14,32 @@
  *  - aria-current on the active page link
  *  - Menu button: aria-expanded + aria-controls; Escape and the scrim close it
  */
-import { strings, localizedPath, type Lang } from '../i18n/strings';
+import { strings } from '../i18n/strings';
+import { ui } from '../i18n/ui';
+import { isClassic, pathOf, type Place } from '../lib/places';
 import DownloadDropdown from './DownloadDropdown.astro';
+import PlaceButton from './PlaceButton.astro';
 import ThemeSlider from './ThemeSlider.astro';
 
-interface Props {
-  lang: Lang;
-  altLangPath?: string;
-}
-const { lang, altLangPath } = Astro.props;
-const t = strings[lang];
-const otherLang: Lang = lang === 'hu' ? 'en' : 'hu';
-const hu = lang === 'hu';
+interface Props { place: Place }
+const { place } = Astro.props;
+const { lang } = place;
+const t = ui[lang];
+const { brand } = strings.hu;
 
+const withoutSlash = (path: string): string => path.replace(/\/$/, '') || '/';
 const navItems = [
-  { href: localizedPath(lang, '/'), label: t.nav.today },
-  { href: localizedPath(lang, '/names'), label: t.nav.names },
-  { href: localizedPath(lang, '/calendar'), label: t.nav.calendar },
-  { href: localizedPath(lang, '/blog'), label: t.blog.title },
-].map((item) => ({
-  ...item,
-  isActive: (item.href.replace(/\/$/, '') || '/') === (Astro.url.pathname.replace(/\/$/, '') || '/'),
-}));
-
-const langHref = altLangPath ? (otherLang === 'hu' ? altLangPath : `/en${altLangPath}`) : null;
-const langLabel = otherLang === 'hu' ? 'Magyar nyelv' : 'English language';
-const supportLabel = hu ? 'Támogass a Ko-fi-on' : 'Support on Ko-fi';
-const menuOpenLabel = hu ? 'Navigáció megnyitása' : 'Open navigation';
-const menuCloseLabel = hu ? 'Navigáció bezárása' : 'Close navigation';
+  { href: pathOf(place, '/'), label: t.nav.today },
+  { href: pathOf(place, '/names'), label: t.nav.names },
+  { href: pathOf(place, '/calendar'), label: t.nav.calendar },
+  // The articles are in Hungarian.
+  ...(isClassic(place) ? [{ href: '/blog', label: strings[lang === 'en' ? 'en' : 'hu'].blog.title }] : []),
+].map((item) => ({ ...item, isActive: withoutSlash(item.href) === withoutSlash(Astro.url.pathname) }));
 ---
 
 <header class="nx-header" data-site-header>
   <div class="container mx-auto px-6 h-16 lg:h-[4.5rem] flex items-center justify-between gap-3 relative">
-    <a href={localizedPath(lang, '/')} class="group flex items-center gap-2.5 min-h-11 rounded-xl" aria-label={t.brand}>
+    <a href={pathOf(place, '/')} class="group flex items-center gap-2.5 min-h-11 rounded-xl" aria-label={brand}>
       <img
         src="/icons/app-icon.png"
         alt=""
@@ -54,10 +47,10 @@ const menuCloseLabel = hu ? 'Navigáció bezárása' : 'Close navigation';
         height="36"
         class="rounded-[0.625rem] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:-rotate-3"
       />
-      <span class="font-display text-[1.1875rem] font-bold tracking-tight hidden min-[28rem]:block">{t.brand}</span>
+      <span class="font-display text-[1.1875rem] font-bold tracking-tight hidden min-[31rem]:block">{brand}</span>
     </a>
 
-    <nav class="hidden lg:flex items-center gap-1" aria-label={hu ? 'Fő navigáció' : 'Main navigation'}>
+    <nav class="hidden lg:flex items-center gap-1" aria-label={t.nav.main}>
       {navItems.map((item) => (
         <a href={item.href} class="nx-navlink" aria-current={item.isActive ? 'page' : undefined}>{item.label}</a>
       ))}
@@ -70,7 +63,7 @@ const menuCloseLabel = hu ? 'Navigáció bezárása' : 'Close navigation';
         target="_blank"
         rel="noopener noreferrer"
         class="nx-kofi order-2 lg:order-none lg:pl-3 lg:pr-4"
-        aria-label={supportLabel}
+        aria-label={t.nav.supportOn}
       >
         <svg class="nx-beat size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/>
@@ -80,21 +73,12 @@ const menuCloseLabel = hu ? 'Navigáció bezárása' : 'Close navigation';
         <span class="hidden lg:inline">{t.nav.support}</span>
       </a>
 
-      {langHref && (
-        <a
-          href={langHref}
-          class="nx-iconbtn hidden lg:inline-flex"
-          hreflang={otherLang === 'hu' ? 'hu-HU' : 'en-US'}
-          aria-label={langLabel}
-        >
-          {otherLang.toUpperCase()}
-        </a>
-      )}
+      <PlaceButton place={place} class="hidden min-[22.5rem]:inline-flex" />
 
       <ThemeSlider lang={lang} class="hidden lg:inline-flex" />
 
       <div class="order-1 lg:order-none flex">
-        <DownloadDropdown lang={lang} variant="ghost" id="header-download" label={t.nav.download} align="right" />
+        <DownloadDropdown lang={lang} variant="ghost" id="header-download" label={t.download.short} align="right" />
       </div>
 
       <button
@@ -103,28 +87,24 @@ const menuCloseLabel = hu ? 'Navigáció bezárása' : 'Close navigation';
         data-menu-toggle
         aria-expanded="false"
         aria-controls="site-menu"
-        aria-label={menuOpenLabel}
-        data-label-open={menuOpenLabel}
-        data-label-close={menuCloseLabel}
+        aria-label={t.nav.open}
+        data-label-open={t.nav.open}
+        data-label-close={t.nav.close}
       >
         <span class="nx-burger" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
     </div>
 
-    <nav id="site-menu" class="nx-menu lg:hidden" aria-label={hu ? 'Mobil navigáció' : 'Mobile navigation'} hidden>
+    <nav id="site-menu" class="nx-menu lg:hidden" aria-label={t.nav.mobile} hidden>
       {navItems.map((item, i) => (
         <a href={item.href} class="nx-menu-link" style={`--i:${i}`} aria-current={item.isActive ? 'page' : undefined}>
           {item.label}
         </a>
       ))}
       <div class="flex items-center justify-between gap-3 mt-1.5 pt-3 pb-1 pl-4 pr-2 border-t border-nx-line">
-        <span class="text-sm text-nx-muted">{hu ? 'Nyelv és megjelenés' : 'Language and appearance'}</span>
+        <span class="text-sm text-nx-muted">{t.nav.look}</span>
         <div class="flex gap-2">
-          {langHref && (
-            <a href={langHref} class="nx-iconbtn text-nx-ink" hreflang={otherLang === 'hu' ? 'hu-HU' : 'en-US'} aria-label={langLabel}>
-              {otherLang.toUpperCase()}
-            </a>
-          )}
+          <PlaceButton place={place} class="text-nx-ink" />
           <ThemeSlider lang={lang} class="text-nx-ink" />
         </div>
       </div>
@@ -134,7 +114,7 @@ const menuCloseLabel = hu ? 'Navigáció bezárása' : 'Close navigation';
 
 <!-- Dims the page under the open mobile menu. Lives outside <header> so it
      can cover the viewport while the header (and its close button) stays on top. -->
-<button type="button" class="nx-scrim lg:hidden" data-menu-scrim tabindex="-1" aria-label={menuCloseLabel} hidden></button>
+<button type="button" class="nx-scrim lg:hidden" data-menu-scrim tabindex="-1" aria-label={t.nav.close} hidden></button>
 
 <script>
   const header = document.querySelector<HTMLElement>('[data-site-header]');

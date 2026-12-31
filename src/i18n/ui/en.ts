@@ -1,0 +1,43 @@
+import type { Ui } from './type';
+import { EN_TEMPLATES } from '../../lib/greetings-hu';
+
+export const en: Ui = {
+  skip: 'Skip to main content',
+  nav: { main: 'Main navigation', mobile: 'Mobile navigation', today: "Today's nameday", names: 'Names', calendar: 'Calendar', support: 'Support', supportOn: 'Support on Ko-fi', open: 'Open navigation', close: 'Close navigation', look: 'Language and appearance' },
+  pick: { open: 'Language and name days', language: 'Language', names: 'Name days' },
+  theme: 'Toggle dark mode',
+  download: { short: 'Download', free: 'Download free', options: 'Download options', close: 'Close', ipad: 'iPhone & iPad', links: 'Download links', app: 'Download the app', apple: 'Download on the App Store', google: 'Get it on Google Play', line: 'Get it on', heading: 'Download NévnapTárX free', text: 'Namedays for 1,300+ names, hundreds of name meanings and daily reminders — a modern app in your pocket.' },
+  and: ' & ',
+  sheet: { today: "Today is {names}'s nameday", tomorrow: 'Tomorrow is {names}’s nameday', few: 'In {n} days it is {names}’s nameday', later: 'In {n} days it is {names}’s nameday', plain: '{names}' },
+  nobody: 'No nameday',
+  nobodyToday: 'No nameday today',
+  hero: { kicker: 'Today — {date}', lead: 'Tomorrow:', then: 'Tear it off and see.', tear: 'Tear it off', back: 'Back to today', sound: 'Sound', next: 'Next: {names}. Keep tearing.', also: 'Also today' },
+  search: { before: 'When is', after: '’s name day?', go: 'Find it', missing: 'This name is not in the calendar.', empty: 'Type a name.', all: 'See all names.' },
+  week: { heading: 'Upcoming namedays', full: 'Full calendar', tomorrow: 'Tomorrow', few: '{n} days', later: '{n} days' },
+  year: {
+    heading: 'A year, sheet by sheet', hint: 'Scroll and the days come off.', askTitle: 'And your day?', askText: 'Type a name and find its sheet.',
+    stops: [['The first sheet', 'The new year starts with a full block.'], ['Valentine’s Day', 'The day for everyone in love.'], ['Spring', 'Day and night are almost the same length.'], ['Midsummer', 'The shortest nights of the year.'], ['Autumn', 'Day and night are even once more.'], ['Saint Nicholas', 'His own day, for everyone who has his name.'], ['Christmas Eve', 'Tomorrow is Christmas Day.']],
+  },
+  letter: { heading: 'A torn sheet makes a letter', today: 'Today', notif: "It's {names}'s nameday today. Send a greeting!", other: '{name}: {date}', write: 'Write your greeting.', to: 'Who is it for?', send: 'Send it', another: 'Another text, please', love: 'With love,', yourName: 'your name', signature: 'Signature', friend: 'my friend', notYet: 'Not sent yet. Take your time.', copied: 'The text is copied. Paste it into your message.', failed: 'Sending did not work. Select the text and copy it.' },
+  card: { save: 'Save as image', share: 'Share', greet: 'Write a greeting', page: 'Page of this name', close: 'Close', label: 'name day', alsoDates: 'name day, and also: {dates}', alsoCount: 'name day, and also {n} more days', noMeaning: 'We have no meaning for this name yet.', saved: 'The image is in your downloads.', saveFailed: 'The image could not be made.', linkCopied: 'The link is copied.', shareFailed: 'Sharing did not work.' },
+  ending: { heading: 'There is a sheet for tomorrow, too.', text: 'The app tells you every day whose name day it is. Free to download.', screen: 'Home screen of the NévnapTárX app with today’s name day and the days after it.' },
+  meta: { title: "Today's name day: {names} — {date}", titleNone: "Today's name day — {date}", description: 'See whose name day it is today and in the coming days, find your own name and send a greeting.' },
+  faq: { heading: 'Today’s name day', q1: 'Whose name day is it today?', a1: 'Today, {date}, is the name day of {names}.', none: 'Today, {date}, has no name in the calendar.', q2: 'How many names are in the calendar?', a2: '{n} names. Country: {country}.', q3: 'Where is the full calendar?', a3: 'The Calendar page has every day of the year, and the Names page has every name from A to Z.', date: 'Current date:' },
+  about: { heading: 'What is a name day?', p1: 'Most days of the calendar belong to one or more first names. If one of them is yours, family and friends greet you on that day.', p2: 'NévnapTárX is a name day calendar for iPhone and Android. It tells you every day who celebrates and helps you send a greeting.' },
+  namesPage: { title: 'Names and name days: {country}', heading: 'Names', text: '{n} names from A to Z, with their name days.', jump: 'Jump to letter' },
+  calendarPage: { title: 'Name day calendar {year}: {country}', heading: 'Name day calendar', text: 'The names of every day of the year. Tap a name for its details.', jump: 'Jump to month' },
+  namePage: { title: '{name}: name day on {dates}', lead: 'Its name day and its meaning', when: 'When is the name day of {name}?', meaning: 'What does this name mean?', greetings: 'Name day greetings', copy: 'Copy', copied: 'Copied', unknown: 'This name is not in the calendar.' },
+  dayPage: { title: '{date}: {names}', main: 'Name day', other: 'Other names on this day', none: 'There is no name in the calendar on this day.' },
+  footer: { tagline: 'Modern nameday calendar for Hungary', product: 'Product', explore: 'Explore', social: 'Community', today: "Today's nameday", allNames: 'All names', calendar: 'Calendar', blog: 'Blog (Hungarian)', legal: 'Legal', about: 'About', contact: 'Contact', privacy: 'Privacy Policy', cookies: 'Cookies', terms: 'Terms of Service', appTerms: 'App Terms', appPrivacy: 'App Privacy', cookieSettings: 'Cookie settings', rights: '© {year} NévnapTárX — All rights reserved.' },
+  cookie: {
+    title: 'Cookie usage',
+    body: 'This website uses local settings for functionality and, with your consent, cookies for traffic measurement. Details are in the {privacy} and {cookies}.',
+    privacy: 'Privacy Policy', cookies: 'Cookie Policy',
+    acceptAll: 'Allow analytics', acceptNec: 'Only necessary', customize: 'Customize', saveSel: 'Save selection',
+    catNecHead: 'Necessary cookies (always on)', catNecBody: 'Required for basic functionality (theme, language, settings).',
+    catAnaHead: 'Analytics cookies', catAnaBody: 'Anonymous traffic statistics (Google Analytics). Without these we cannot see how the site is used.',
+  },
+  countries: { hu: 'Hungary', cz: 'Czechia', sk: 'Slovakia', pl: 'Poland', gr: 'Greece', at: 'Austria', ch: 'Switzerland', nl: 'Netherlands', be: 'Belgium', mt: 'Malta' },
+  onlyToday: ['ma', 'mai', 'today'],
+  greetings: EN_TEMPLATES,
+};

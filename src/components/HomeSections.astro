@@ -1,0 +1,31 @@
+---
+/** The first page in every language. What stands on the desk under it comes from the page. */
+import Hero from './Hero.astro';
+import UpcomingStrip from './UpcomingStrip.astro';
+import YearSection from './YearSection.astro';
+import LetterSection from './LetterSection.astro';
+import Ending from './Ending.astro';
+import NameCard from './NameCard.astro';
+import type { DailyPage } from '../lib/daily-page';
+import { pageTexts } from '../lib/page-texts';
+
+interface Props { daily: DailyPage }
+const { daily } = Astro.props;
+const { place } = daily;
+const texts = JSON.stringify(pageTexts(place)).replaceAll('<', '\\u003c');
+---
+
+<script is:inline type="application/json" id="page-texts" set:html={texts} />
+<Hero daily={daily} />
+<UpcomingStrip daily={daily} />
+<YearSection place={place} />
+<LetterSection daily={daily} />
+<Ending place={place} />
+
+<slot />
+
+<NameCard place={place} />
+
+<script>
+  import '../scripts/home';
+</script>

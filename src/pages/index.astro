@@ -6,12 +6,7 @@
  * Inlines today's nameday + meaning so it ranks even before any clicks.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import UpcomingStrip from '../components/UpcomingStrip.astro';
-import YearSection from '../components/YearSection.astro';
-import LetterSection from '../components/LetterSection.astro';
-import NameCard from '../components/NameCard.astro';
-import Ending from '../components/Ending.astro';
+import HomeSections from '../components/HomeSections.astro';
 import { strings } from '../i18n/strings';
 import { getDailyPage } from '../lib/daily-page';
 import { buildNamedayDatasetSchema } from '../lib/seo';
@@ -41,12 +36,7 @@ const jsonLd = [
   hideDownloadStrip
   adsEligible
 >
-  <Hero lang="hu" />
-  <UpcomingStrip lang="hu" />
-  <YearSection lang="hu" />
-  <LetterSection lang="hu" />
-  <Ending lang="hu" />
-
+  <HomeSections daily={daily}>
   <div class="desk">
   <section class="page-column answers" aria-labelledby="direct-answers-heading">
     <h2 id="direct-answers-heading" class="nx-h2">Mai névnap és magyar névnap-adatbázis</h2>
@@ -90,10 +80,5 @@ const jsonLd = [
   </section>
 
   </div>
-
-  <NameCard lang="hu" />
-
-  <script>
-    import '../scripts/home';
-  </script>
+  </HomeSections>
 </BaseLayout>

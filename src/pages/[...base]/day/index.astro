@@ -1,0 +1,24 @@
+---
+import DetailShell from '../../../components/DetailShell.astro';
+import { ui } from '../../../i18n/ui';
+import { placeRoutes } from '../../../lib/place-routes';
+import type { Place } from '../../../lib/places';
+
+export const getStaticPaths = placeRoutes;
+interface Props { place: Place }
+const { place } = Astro.props;
+const { dayPage: t, week } = ui[place.lang];
+---
+
+<DetailShell place={place} list="/calendar">
+  <p slot="answer" class="nx-lead" data-fill="names"></p>
+  <section class="nx-card p-5 sm:p-7" aria-labelledby="main-heading" data-part="main">
+    <h2 id="main-heading" class="nx-h2">{t.main}</h2>
+    <ul class="mt-4 flex flex-wrap gap-2 list-none" data-fill="main"></ul>
+  </section>
+  <section class="nx-card p-5 sm:p-7" aria-labelledby="other-heading" data-part="other">
+    <h2 id="other-heading" class="nx-h2">{t.other}</h2>
+    <ul class="mt-4 flex flex-wrap gap-2 list-none" data-fill="other"></ul>
+  </section>
+  <nav aria-label={week.heading}><ul class="flex flex-wrap justify-between gap-2 list-none" data-fill="neighbours"></ul></nav>
+</DetailShell>

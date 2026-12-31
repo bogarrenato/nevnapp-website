@@ -3,22 +3,27 @@
  * "Mikor van ___ névnapja?" — one sentence with a gap to write in.
  * Without JavaScript the form opens the full name list.
  */
-import { localizedPath, type Lang } from '../i18n/strings';
+import { ui } from '../i18n/ui';
+import { entryOn } from '../lib/calendar';
+import { calendarOf } from '../lib/calendars';
+import { pathOf, type Place } from '../lib/places';
 
-interface Props { lang: Lang; id: string }
-const { lang, id } = Astro.props;
-const hu = lang === 'hu';
+interface Props { place: Place; id: string }
+const { place, id } = Astro.props;
+const t = ui[place.lang].search;
+/** Anna has her day in July almost everywhere; the example is always a name of this calendar. */
+const example = entryOn(calendarOf(place.country).year, { month: 7, day: 26 }).primary[0];
 ---
 
-<form class="ask" action={localizedPath('hu', '/names')} data-name-search>
+<form class="ask" action={pathOf(place, '/names')} data-name-search>
   <label class="ask-line" for={id}>
-    <span>{hu ? 'Mikor van' : "When is"}</span>
+    <span>{t.before}</span>
     <span class="ask-gap">
-      <input id={id} name="nev" type="text" list="nevek" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder={hu ? 'Anna' : 'Anna'} aria-describedby={`${id}-note`} />
+      <input id={id} name="nev" type="text" list="nevek" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder={example} aria-describedby={`${id}-note`} />
     </span>
-    <span>{hu ? 'névnapja?' : "’s name day?"}</span>
+    <span>{t.after}</span>
   </label>
-  <button type="submit" class="ask-go" aria-label={hu ? 'Megkeresem' : 'Find it'}>
+  <button type="submit" class="ask-go" aria-label={t.go}>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </button>
   <p class="ask-note" id={`${id}-note`} data-note role="status"></p>

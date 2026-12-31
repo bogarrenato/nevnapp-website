@@ -1,0 +1,56 @@
+---
+/** The empty name or day page that functions/_middleware.js fills (see src/lib/detail-page.ts). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Calendar from './Calendar.astro';
+import { ui } from '../i18n/ui';
+import { strings } from '../i18n/strings';
+import { FOLLOWED } from '../lib/place-routes';
+import { pathOf, type Place } from '../lib/places';
+import { allWallStyles, wallStyle } from '../lib/walls';
+
+interface Props { place: Place; list: '/names' | '/calendar' }
+const { place, list } = Astro.props;
+const { nav, namePage } = ui[place.lang];
+const listName = list === '/names' ? nav.names : nav.calendar;
+const heading = list === '/names' ? 'name' : 'date';
+---
+
+<BaseLayout {...place} title={`${listName} | ${strings.hu.brand}`} description={listName} robots={FOLLOWED} hideDownloadStrip>
+  <section class="name-hero" style={await wallStyle(1)} data-wall {...await allWallStyles()}>
+    <div class="page-column name-hero-inner">
+      <nav class="nx-crumbs" aria-label={listName}>
+        <ol>
+          <li><a href={pathOf(place, '/')}>{strings.hu.brand}</a></li>
+          <li aria-hidden="true">›</li>
+          <li><a href={pathOf(place, list)}>{listName}</a></li>
+          <li aria-hidden="true">›</li>
+          <li aria-current="page" data-fill={heading}></li>
+        </ol>
+      </nav>
+      <div aria-hidden="true" data-part="sheet-title">
+        <Calendar priority>
+          <p class="print-top"><span data-fill="sheet-month"></span><span></span></p>
+          <p class="print-day" data-fill="sheet-day"></p>
+          <p class="print-title" data-fill="sheet-title"></p>
+        </Calendar>
+      </div>
+      <div class="name-hero-copy">
+        <h1 class="nx-page-title" data-fill={heading}>{listName}</h1>
+        <slot name="answer" />
+      </div>
+    </div>
+  </section>
+  <article class="container mx-auto px-6 max-w-3xl pt-12 lg:pt-16 flex flex-col gap-12"><slot /></article>
+  <script is:inline define:vars={{ copied: namePage.copied }}>
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-copy]');
+      if (!button || !navigator.clipboard) return;
+      var label = button.textContent;
+      if (label === copied) return;
+      navigator.clipboard.writeText(button.previousElementSibling.textContent).then(function () {
+        button.textContent = copied;
+        setTimeout(function () { button.textContent = label; }, 1500);
+      });
+    });
+  </script>
+</BaseLayout>

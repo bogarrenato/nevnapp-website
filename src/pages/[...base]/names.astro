@@ -1,0 +1,49 @@
+---
+/** Every name of one country's calendar, in alphabetical order. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ui } from '../../i18n/ui';
+import { strings } from '../../i18n/strings';
+import { fold, namesIn } from '../../lib/calendar';
+import { calendarOf } from '../../lib/calendars';
+import { FOLLOWED, INDEXED, placeRoutes } from '../../lib/place-routes';
+import { isOwn, NAME_LOCALES, nameHref, pathOf, type Place } from '../../lib/places';
+import { buildWebPageSchema } from '../../lib/seo';
+import { fill } from '../../lib/words';
+
+export const getStaticPaths = placeRoutes;
+interface Props { place: Place }
+const { place } = Astro.props;
+const { lang, country } = place;
+const t = ui[lang].namesPage;
+const names = namesIn(calendarOf(country).year, NAME_LOCALES[country]);
+const values = { n: names.length, country: ui[lang].countries[country] };
+
+const letterOf = (name: string): string => fold(name)[0].toUpperCase();
+const letters = [...new Set(names.map(letterOf))].sort(new Intl.Collator(NAME_LOCALES[country]).compare);
+const title = `${fill(t.title, values)} | ${strings.hu.brand}`;
+const text = fill(t.text, values);
+---
+
+<BaseLayout {...place} title={title} description={`${values.country}: ${text}`} jsonLd={buildWebPageSchema({ path: pathOf(place, '/names'), name: title, description: text, type: 'CollectionPage', lang })} robots={isOwn(place) ? INDEXED : FOLLOWED}>
+  <section class="container mx-auto px-6 pt-6 lg:pt-14">
+    <header class="max-w-3xl">
+      <h1 class="nx-page-title nx-rise">{t.heading}</h1>
+      <p class="mt-4 nx-lead nx-rise" style="--i:2">{values.country}. {text}</p>
+    </header>
+
+    <nav class="nx-jump mt-8" aria-label={t.jump} data-jump>
+      <ul>{letters.map((letter) => <li><a href={`#letter-${letter}`}>{letter}</a></li>)}</ul>
+    </nav>
+
+    <div class="mt-10 flex flex-col gap-10 lg:gap-12" lang={NAME_LOCALES[country]}>
+      {letters.map((letter) => (
+        <section id={`letter-${letter}`} class="scroll-mt-16 grid gap-x-8 gap-y-4 lg:grid-cols-[5rem_minmax(0,1fr)]" aria-labelledby={`letter-${letter}-heading`} data-jump-section>
+          <h2 id={`letter-${letter}-heading`} class="text-6xl lg:text-7xl leading-none lg:sticky lg:top-40 self-start">{letter}</h2>
+          <ul class="flex flex-wrap gap-2 list-none">
+            {names.filter((name) => letterOf(name) === letter).map((name) => <li><a href={nameHref(place, name)} class="nx-chip-sm">{name}</a></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

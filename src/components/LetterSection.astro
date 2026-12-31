@@ -4,26 +4,25 @@
  * src/scripts/letter.ts folds it into the envelope and opens the share sheet.
  * The name, the date and the text follow the day through data-daily hooks.
  */
-import type { Lang } from '../i18n/strings';
-import { getDailyPage } from '../lib/daily-page';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const hu = lang === 'hu';
-const { hero } = getDailyPage(lang);
+import { ui } from '../i18n/ui';
+import type { DailyPage } from '../lib/daily-page';
+interface Props { daily: DailyPage }
+const { hero, place } = Astro.props.daily;
+const t = ui[place.lang].letter;
 ---
 
-<section id="koszonto" class="letter-section page-column" aria-labelledby="letter-heading" data-letter data-lang={lang}>
+<section id="koszonto" class="letter-section page-column" aria-labelledby="letter-heading" data-letter>
   <div class="letter-copy">
-    <h2 id="letter-heading" class="nx-h2">{hu ? 'A letépett lapból levél lesz' : 'A torn sheet makes a letter'}</h2>
+    <h2 id="letter-heading" class="nx-h2">{t.heading}</h2>
     <p class="nx-lead" data-daily="phone-notif">{hero.phoneNotif}</p>
     <div class="letter-form" data-needs-js>
       <label class="letter-field">
-        <span>{hu ? 'Kinek szól?' : 'Who is it for?'}</span>
+        <span>{t.to}</span>
         <input type="text" list="nevek" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="24" data-letter-to />
       </label>
       <div class="letter-actions">
-        <button type="button" class="paper-btn paper-btn-go" data-letter-send>{hu ? 'Elküldöm' : 'Send it'}</button>
-        <button type="button" class="paper-link" data-letter-next>{hu ? 'Másik szöveget kérek' : 'Another text, please'}</button>
+        <button type="button" class="paper-btn paper-btn-go" data-letter-send>{t.send}</button>
+        <button type="button" class="paper-link" data-letter-next>{t.another}</button>
       </div>
       <p class="letter-note" role="status" data-letter-note></p>
     </div>
@@ -37,8 +36,8 @@ const { hero } = getDailyPage(lang);
       <div class="post-panel" data-panel="middle"><p class="post-text" data-daily="letter-text" data-letter-text>{hero.letterText}</p></div>
       <div class="post-panel" data-panel="bottom">
         <label class="post-sign" data-needs-js>
-          <span>{hu ? 'Szeretettel:' : 'With love,'}</span>
-          <input type="text" maxlength="24" autocomplete="given-name" placeholder={hu ? 'a neved' : 'your name'} aria-label={hu ? 'Aláírás' : 'Signature'} data-letter-from />
+          <span>{t.love}</span>
+          <input type="text" maxlength="24" autocomplete="given-name" placeholder={t.yourName} aria-label={t.signature} data-letter-from />
         </label>
       </div>
     </div>

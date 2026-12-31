@@ -1,9 +1,10 @@
 ---
 /** The torn-off sheet with a name, its day and its meaning. Filled by src/scripts/name-card.ts. */
-import type { Lang } from '../i18n/strings';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const hu = lang === 'hu';
+import { ui } from '../i18n/ui';
+import { MEANING_LANGS, pathOf, type Place } from '../lib/places';
+interface Props { place: Place }
+const { place } = Astro.props;
+const t = ui[place.lang].card;
 ---
 
 <dialog class="name-card" data-name-card aria-labelledby="name-card-name">
@@ -11,14 +12,14 @@ const hu = lang === 'hu';
     <p class="name-card-date" data-card-date></p>
     <h2 id="name-card-name" class="name-card-name" data-card-name tabindex="-1"></h2>
     <p class="name-card-when" data-card-when></p>
-    <p class="name-card-meaning" data-card-meaning lang="hu"></p>
+    <p class="name-card-meaning" data-card-meaning lang={MEANING_LANGS[place.country]}></p>
   </div>
   <div class="name-card-actions">
-    <button type="button" class="paper-btn" data-card-save>{hu ? 'Mentés képként' : 'Save as image'}</button>
-    <button type="button" class="paper-btn paper-btn-quiet" data-card-share>{hu ? 'Megosztás' : 'Share'}</button>
-    <a class="paper-link" href="#koszonto" data-card-greet>{hu ? 'Köszöntőt írok' : 'Write a greeting'}</a>
-    <a class="paper-link" href="/names" data-card-page>{hu ? 'A név oldala' : 'Page of this name'}</a>
-    <button type="button" class="paper-link" data-card-close>{hu ? 'Bezárás' : 'Close'}</button>
+    <button type="button" class="paper-btn" data-card-save>{t.save}</button>
+    <button type="button" class="paper-btn paper-btn-quiet" data-card-share>{t.share}</button>
+    <a class="paper-link" href="#koszonto" data-card-greet>{t.greet}</a>
+    <a class="paper-link" href={pathOf(place, '/names')} data-card-page>{t.page}</a>
+    <button type="button" class="paper-link" data-card-close>{t.close}</button>
     <p class="name-card-note" role="status" data-card-note></p>
   </div>
 </dialog>

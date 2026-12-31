@@ -1,0 +1,32 @@
+---
+import DetailShell from '../../../components/DetailShell.astro';
+import DownloadDropdown from '../../../components/DownloadDropdown.astro';
+import { ui } from '../../../i18n/ui';
+import { placeRoutes } from '../../../lib/place-routes';
+import { MEANING_LANGS, type Place } from '../../../lib/places';
+
+export const getStaticPaths = placeRoutes;
+interface Props { place: Place }
+const { place } = Astro.props;
+const { namePage: t, download } = ui[place.lang];
+---
+
+<DetailShell place={place} list="/names">
+  <Fragment slot="answer">
+    <p class="nx-lead">{t.lead}</p>
+    <section class="nx-answer" aria-labelledby="meaning-heading">
+      <p class="text-lg font-semibold text-nx-ink" data-fill="answer"></p>
+      <h2 id="meaning-heading" class="sr-only">{t.meaning}</h2>
+      <p class="mt-2 text-nx-muted leading-relaxed" lang={MEANING_LANGS[place.country]} data-fill="meaning"></p>
+    </section>
+  </Fragment>
+  <section class="nx-card p-5 sm:p-7" aria-labelledby="dates-heading" data-part="dates">
+    <h2 id="dates-heading" class="nx-h2" data-fill="when"></h2>
+    <ul class="mt-4 flex flex-wrap gap-2 list-none" data-fill="dates"></ul>
+  </section>
+  <DownloadDropdown lang={place.lang} variant="cta" id="name-download" label={download.app} />
+  <section aria-labelledby="greetings-heading" data-part="greetings">
+    <h2 id="greetings-heading" class="nx-h2">{t.greetings}</h2>
+    <ul class="mt-6 flex flex-col gap-3 list-none" data-fill="greetings"></ul>
+  </section>
+</DetailShell>

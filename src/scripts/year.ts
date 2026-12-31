@@ -1,5 +1,5 @@
 /** The scroll scene of the year: scroll position → day → sheets coming off. */
-import { Pad, dayFrom, isCalm, sheetsInAir, type CalendarDay, type Lang } from './pad';
+import { Pad, dayFrom, isCalm, sheetsInAir, type CalendarDay } from './pad';
 
 const ANY_YEAR = '2027-01-01';
 const MAX_IN_AIR = 3;
@@ -15,14 +15,14 @@ const plainDay = (index: number): CalendarDay => {
 };
 const indexOfDay = (key: string): number => Math.round((Date.parse(`2027-${key}T00:00:00Z`) - Date.parse(`${ANY_YEAR}T00:00:00Z`)) / 86_400_000);
 
-export function startYear(section: HTMLElement, lang: Lang): Pad | undefined {
+export function startYear(section: HTMLElement): Pad | undefined {
   const track = section.querySelector<HTMLElement>('[data-year-track]');
   const block = section.querySelector<HTMLElement>('[data-year-pad] [data-cal]');
   const stops = Array.from(section.querySelectorAll<HTMLElement>('[data-stop]'));
   const walls = Array.from(section.querySelectorAll<HTMLElement>('[data-wall]')).slice(1);
   if (!track || !block || isCalm()) return undefined;
 
-  const pad = new Pad(block, lang, ANY_YEAR);
+  const pad = new Pad(block, ANY_YEAR);
   pad.current = plainDay(0);
   const days = stops.map((stop) => indexOfDay(stop.dataset.stop ?? '01-01'));
   let wanted = 0;

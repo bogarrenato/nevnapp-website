@@ -14,6 +14,9 @@ export default defineConfig({
       // each route family has substantial, independently reviewed content.
       filter: (page) => {
         const pathname = new URL(page).pathname;
+        // Names and days are empty pages until the edge fills them, and only a
+        // language with the names of its own country is worth a search result.
+        if (/^\/(\w\w)(\/\w\w)?\/(name|day)\/$/.test(pathname) || /^\/\w\w\/(hu|cz|sk|pl|gr|at|ch|nl|be|mt)\//.test(pathname)) return false;
         return ![
           '/tiktok/callback',
           '/name/',
@@ -28,10 +31,5 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
-  },
-  i18n: {
-    defaultLocale: 'hu',
-    locales: ['hu', 'en'],
-    routing: { prefixDefaultLocale: false },
   },
 });

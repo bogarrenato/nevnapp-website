@@ -1,11 +1,4 @@
 /** Name → meaning, with the article and the capitals already corrected. */
-import { getAllNames, getDisplayMeaning } from '../../lib/names';
+import { meaningsOf } from '../../lib/calendars';
 
-export function GET(): Response {
-  const meanings: Record<string, string> = {};
-  for (const name of getAllNames()) {
-    const meaning = getDisplayMeaning(name);
-    if (meaning) meanings[name] = meaning.replace('(ismeretlen)', 'ismeretlen');
-  }
-  return Response.json(meanings);
-}
+export const GET = (): Response => Response.json(meaningsOf('hu'));

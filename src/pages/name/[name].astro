@@ -20,7 +20,8 @@ import {
 import { sheetStyle } from '../../lib/daily-page';
 import { shareOfYearLeft } from '../../lib/year-share';
 import { wallStyle } from '../../lib/walls';
-import { getGreetings, KIND_LABELS_HU } from '../../lib/greetings';
+import { KIND_LABELS_HU, pickGreetings } from '../../lib/greetings';
+import { HU_TEMPLATES } from '../../lib/greetings-hu';
 import {
   SEO_IDS,
   absoluteUrl,
@@ -56,7 +57,7 @@ const description = meaning
   ? `${meaning.slice(0, 150)}${meaning.length > 150 ? '…' : ''}`
   : `Mikor van ${name} névnapja? Eredet, jelentés és modern névnap-naptár app a NévnapTárX-tól.`;
 
-const greetings = getGreetings(name, 'hu', 8);
+const greetings = pickGreetings(name, HU_TEMPLATES, 8);
 const pagePath = `/name/${encodeURIComponent(name)}`;
 
 const datesText = dates.length

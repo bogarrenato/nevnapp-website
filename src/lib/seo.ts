@@ -1,4 +1,5 @@
-import { SITE_URL, type Lang } from '../i18n/strings';
+import { SITE_URL } from '../i18n/strings';
+import { LOCALES, type Lang } from './places';
 import { BRAND, SOCIAL, STORE_LINKS } from './constants';
 
 export const CREATOR_NAME = 'Bogár Renátó';
@@ -20,8 +21,11 @@ export function canonicalPath(path: string): string {
   return path.startsWith('/') ? path : `/${path}`;
 }
 
+/** The English pages have always been announced as American English. */
+export const languageTag = (lang: Lang): string => (lang === 'en' ? 'en-US' : LOCALES[lang]);
+
 export function buildIdentityGraph(lang: Lang) {
-  const inLanguage = lang === 'en' ? 'en-US' : 'hu-HU';
+  const inLanguage = languageTag(lang);
 
   return {
     '@context': 'https://schema.org',
@@ -152,7 +156,7 @@ export function buildWebPageSchema({
     url: absoluteUrl(path),
     name,
     description,
-    inLanguage: lang === 'en' ? 'en-US' : 'hu-HU',
+    inLanguage: languageTag(lang),
     isPartOf: { '@id': SEO_IDS.website },
     publisher: { '@id': SEO_IDS.organization },
     ...(mainEntity ? { mainEntity } : {}),

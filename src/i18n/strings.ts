@@ -1,13 +1,11 @@
 /**
- * Centralised i18n strings for the nevnap.app site.
- *
- * Static content lives in `hu` and `en`. The name-day data stays Hungarian.
- * stays Hungarian — that's the audience. Switching language only swaps the
- * surrounding UI, not the name meanings themselves.
+ * Texts of the first pages of the site: Hungarian names, in Hungarian and
+ * English. What every page shares, in all eight languages, is in ./ui.
  */
 
-export type Lang = 'hu' | 'en';
+import { pathOf } from '../lib/places';
 
+export type Lang = 'hu' | 'en';
 export const SITE_URL = 'https://nevnap.app';
 
 export const strings = {
@@ -320,32 +318,13 @@ export const strings = {
   },
 } as const;
 
-/** Replace {key} placeholders in a string. */
 const HU_VOWELS = new Set('aáeéiíoóöőuúüű');
 
 export function huArticle(name: string): string {
   return HU_VOWELS.has(name[0]?.toLowerCase()) ? 'Az' : 'A';
 }
 
-export function interpolate(
-  template: string,
-  vars: Record<string, string | number>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? ''));
-}
+export { fill as interpolate } from '../lib/words';
 
-/** Build a localized path. Defaults to Hungarian (no prefix). */
-export function localizedPath(lang: Lang, path: string): string {
-  const clean = path.startsWith('/') ? path : `/${path}`;
-  const translatedRoutes = new Set([
-    '/',
-    '/about',
-    '/contact',
-    '/privacy',
-    '/cookies',
-    '/terms',
-    '/app-terms',
-    '/app-privacy',
-  ]);
-  return lang === 'en' && translatedRoutes.has(clean) ? `/en${clean}` : clean;
-}
+/** An address on the first pages of the site: Hungarian names, in Hungarian or English. */
+export const localizedPath = (lang: Lang, path: string): string => pathOf({ lang, country: 'hu' }, path);

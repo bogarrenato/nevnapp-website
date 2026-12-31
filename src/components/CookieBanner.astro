@@ -14,42 +14,18 @@
  *  - This banner controls analytics only. Google ad consent is handled by a
  *    separate Google-certified CMP when that account-side message is active.
  */
-import type { Lang } from '../i18n/strings';
+import { ui } from '../i18n/ui';
+import { fill } from '../lib/words';
+import { legalPath, type Lang } from '../lib/places';
+
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const t = ui[lang].cookie;
 
-const t = lang === 'hu' ? {
-  title: 'Sütik használata',
-  body: 'Ez a weboldal helyi beállításokat használ a működéshez, hozzájárulásod esetén pedig sütiket a forgalom méréséhez. Az adatkezelés részleteit az Adatvédelmi tájékoztató és a Süti szabályzat tartalmazza.',
-  acceptAll: 'Analitika engedélyezése',
-  acceptNec: 'Csak szükségesek',
-  customize: 'Beállítások',
-  saveSel: 'Választás mentése',
-  catNecHead: 'Szükséges sütik (mindig aktív)',
-  catNecBody: 'A weboldal alapvető működéséhez (téma, nyelv, beállítások).',
-  catAnaHead: 'Analitikai sütik',
-  catAnaBody: 'Anonim forgalmi statisztika (Google Analytics). Nélkülük nem látjuk hogyan használják az oldalt.',
-  closeAria: 'Süti banner bezárása',
-} : {
-  title: 'Cookie usage',
-  body: 'This website uses local settings for functionality and, with your consent, cookies for traffic measurement. Details are in the Privacy Policy and Cookie Policy.',
-  acceptAll: 'Allow analytics',
-  acceptNec: 'Only necessary',
-  customize: 'Customize',
-  saveSel: 'Save selection',
-  catNecHead: 'Necessary cookies (always on)',
-  catNecBody: 'Required for basic functionality (theme, language, settings).',
-  catAnaHead: 'Analytics cookies',
-  catAnaBody: 'Anonymous traffic statistics (Google Analytics). Without these we cannot see how the site is used.',
-  closeAria: 'Close cookie banner',
-};
-const privacyHref = lang === 'hu' ? '/privacy' : '/en/privacy';
-const cookieHref = lang === 'hu' ? '/cookies' : '/en/cookies';
 // The two documents are links inside the sentence, so the banner stays low
 // enough on a phone to leave today's name in sight.
 const link = (href: string, words: string): string => `<a href="${href}" class="underline text-nx-ink hover:text-nx-accent">${words}</a>`;
-const [privacyWords, cookieWords] = lang === 'hu' ? ['Adatvédelmi tájékoztató', 'Süti szabályzat'] : ['Privacy Policy', 'Cookie Policy'];
-const body = t.body.replace(privacyWords, link(privacyHref, privacyWords)).replace(cookieWords, link(cookieHref, cookieWords));
+const body = fill(t.body, { privacy: link(legalPath(lang, '/privacy'), t.privacy), cookies: link(legalPath(lang, '/cookies'), t.cookies) });
 ---
 
 <div

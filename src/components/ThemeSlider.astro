@@ -9,11 +9,12 @@
  *  - aria-label describes the action; the icons are decorative (aria-hidden)
  *  - prefers-reduced-motion is honored globally via global.css
  */
-import type { Lang } from '../i18n/strings';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../lib/places';
 
 interface Props { lang: Lang; class?: string }
 const { lang, class: className = '' } = Astro.props;
-const label = lang === 'hu' ? 'Sötét mód váltása' : 'Toggle dark mode';
+const label = ui[lang].theme;
 ---
 
 <button

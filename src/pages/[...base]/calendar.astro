@@ -1,0 +1,67 @@
+---
+/** One country's year, month by month. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ui } from '../../i18n/ui';
+import { strings } from '../../i18n/strings';
+import { entryOn } from '../../lib/calendar';
+import { calendarOf } from '../../lib/calendars';
+import { dateText, dayKey, monthName } from '../../lib/dates';
+import { getBudapestCalendarDate } from '../../lib/names';
+import { FOLLOWED, INDEXED, placeRoutes } from '../../lib/place-routes';
+import { isOwn, nameHref, pathOf, timeZoneOf, type Place } from '../../lib/places';
+import { buildWebPageSchema } from '../../lib/seo';
+import { fill } from '../../lib/words';
+
+export const getStaticPaths = placeRoutes;
+interface Props { place: Place }
+const { place } = Astro.props;
+const { lang, country } = place;
+const t = ui[lang].calendarPage;
+const { year: names } = calendarOf(country);
+const { year } = getBudapestCalendarDate(new Date(), timeZoneOf(country));
+const months = Array.from({ length: 12 }, (_, i) => {
+  const month = i + 1;
+  const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return { month, days: Array.from({ length }, (_, d) => ({ day: d + 1, key: dayKey(month, d + 1), primary: entryOn(names, { month, day: d + 1 }).primary })) };
+});
+const title = `${fill(t.title, { year, country: ui[lang].countries[country] })} | ${strings.hu.brand}`;
+---
+
+<BaseLayout {...place} title={title} description={`${ui[lang].countries[country]}: ${t.text}`} jsonLd={buildWebPageSchema({ path: pathOf(place, '/calendar'), name: title, description: t.text, type: 'CollectionPage', lang })} robots={isOwn(place) ? INDEXED : FOLLOWED}>
+  <section class="container mx-auto px-6 pt-6 lg:pt-14">
+    <header class="max-w-3xl">
+      <h1 class="nx-page-title nx-rise">{t.heading}</h1>
+      <p class="mt-4 nx-lead nx-rise" style="--i:2">{ui[lang].countries[country]}. {t.text}</p>
+    </header>
+
+    <nav class="nx-jump mt-8" aria-label={t.jump} data-jump>
+      <ul>{months.map(({ month }) => <li><a href={`#month-${month}`}>{monthName(lang, month)}</a></li>)}</ul>
+    </nav>
+
+    <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5" data-calendar-zone={timeZoneOf(country)}>
+      {months.map(({ month, days }) => (
+        <article id={`month-${month}`} class="month-sheet scroll-mt-32" aria-labelledby={`month-${month}-heading`} data-jump-section>
+          <h2 id={`month-${month}-heading`} class="px-5 sm:px-6 pt-5 text-[2.25rem] leading-none">{monthName(lang, month)}</h2>
+          <ul class="mt-3 px-5 sm:px-6 pb-4 text-base list-none divide-y">
+            {days.map(({ day, key, primary }) => (
+              <li class="flex items-center justify-between gap-3 min-h-10" data-day={key}>
+                <a href={pathOf(place, `/day/${key}`)} class="shrink-0 inline-flex items-center min-h-10 w-9 font-display text-lg tabular-nums hover:text-nx-accent transition-colors" aria-label={dateText(lang, { month, day })}>{day}.</a>
+                <span class="text-right flex-1 truncate">
+                  {primary.length ? primary.map((name, i) => (
+                    <><a href={nameHref(place, name)} class="inline-flex items-center min-h-10 font-medium hover:text-nx-accent transition-colors">{name}</a>{i < primary.length - 1 && <span aria-hidden="true">, </span>}</>
+                  )) : <span class="text-nx-subtle"><span aria-hidden="true">—</span><span class="sr-only">{ui[lang].nobody}</span></span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    // Marks today's row in the browser, so it is right even when the page is a day old.
+    import { markToday } from '../../scripts/today-row';
+    markToday();
+  </script>
+</BaseLayout>

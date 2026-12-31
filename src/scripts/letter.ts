@@ -1,7 +1,11 @@
 /** The sheet folds into an envelope, and the phone's own share window sends it. */
-import { getGreetings } from '../lib/greetings';
-import { datesText, fillNameList, findName } from './name-card';
-import { dayFrom, isCalm, loadYear, monthName, type Lang, type Year } from './pad';
+import { findName, type Year } from '../lib/calendar';
+import { datesText, monthName } from '../lib/dates';
+import { isForToday, pickGreetings } from '../lib/greetings';
+import { fill } from '../lib/words';
+import { fillNameList } from './name-card';
+import { dayFrom, isCalm, loadYear } from './pad';
+import { texts } from './texts';
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const NOTE_MS = 5000;
@@ -9,11 +13,9 @@ const TEXTS_PER_NAME = 40;
 const SCROLL_MS = 380;
 /** Longer texts would not fit on the middle third of the sheet. */
 const LONGEST_TEXT = 150;
-/** Texts that are only true on the name day itself. */
-const ONLY_TODAY = /\b(ma|mai|today)\b|újra a te napod/i;
 
-export function startLetter(section: HTMLElement, lang: Lang, iso: string): (name: string) => void {
-  const hu = lang === 'hu';
+export function startLetter(section: HTMLElement, iso: string): (name: string) => void {
+  const { lang, letter: words } = texts;
   const find = (name: string): HTMLElement | null => section.querySelector<HTMLElement>(`[data-${name}]`);
   const to = section.querySelector<HTMLInputElement>('[data-letter-to]');
   const from = section.querySelector<HTMLInputElement>('[data-letter-from]');
@@ -39,18 +41,20 @@ export function startLetter(section: HTMLElement, lang: Lang, iso: string): (nam
     const found = year && findName(year, name);
     const isToday = [...(found?.main ?? []), ...(found?.other ?? [])].some(({ month, day }) => month === today.month && day === today.day);
     const date = found ? datesText(lang, found.main) : '';
-    const words = date ? `${name}${hu ? ' névnapja' : ''}: ${date}` : { hu: 'Írd meg a köszöntőt.', en: 'Write your greeting.' }[lang];
+    const about = date ? fill(words.other, { name, date }) : words.write;
     if (dateLine) dateLine.textContent = isToday ? printed.date : date;
-    if (lead) lead.textContent = isToday ? printed.lead : words;
+    if (lead) lead.textContent = isToday ? printed.lead : about;
     if (postmark) postmark.textContent = monthName(lang, (isToday ? today : found?.main[0] ?? today).month);
     return isToday;
   };
 
   const write = (): void => {
-    const name = to.value.trim() || (hu ? 'Barátom' : 'my friend');
+    const name = to.value.trim() || words.friend;
     const isToday = writeDay(name);
-    const texts = getGreetings(name, lang, TEXTS_PER_NAME).filter(({ text: greeting }) => greeting.length <= LONGEST_TEXT && (isToday || !ONLY_TODAY.test(greeting)));
-    text.textContent = texts[turn % texts.length]?.text ?? '';
+    // Without a name only the texts that do not need one are left.
+    const templates = name ? texts.greetings : texts.greetings.filter(([, template]) => !template.includes('{name}'));
+    const fitting = pickGreetings(name, templates, TEXTS_PER_NAME).filter(({ text: greeting }) => greeting.length <= LONGEST_TEXT && (isToday || !isForToday(greeting, texts.onlyToday)));
+    text.textContent = fitting[turn % fitting.length]?.text ?? '';
     heading.textContent = name;
     address.textContent = name;
     heading.style.setProperty('--letters', String(Math.max(5, name.length)));
@@ -79,20 +83,20 @@ export function startLetter(section: HTMLElement, lang: Lang, iso: string): (nam
 
   const share = async (): Promise<string> => {
     const signature = from.value.trim();
-    const message = [text.textContent ?? '', signature && `${hu ? 'Szeretettel:' : 'With love,'} ${signature}`].filter(Boolean).join('\n\n');
+    const message = [text.textContent ?? '', signature && `${words.love} ${signature}`].filter(Boolean).join('\n\n');
     if (navigator.share) {
       try {
         await navigator.share({ text: message });
         return '';
       } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return hu ? 'Még nem ment el. Megvárlak.' : 'Not sent yet. Take your time.';
+        if (error instanceof DOMException && error.name === 'AbortError') return words.notYet;
       }
     }
     try {
       await navigator.clipboard.writeText(message);
-      return hu ? 'Kimásoltam a szöveget. Illeszd be az üzenetedbe.' : 'The text is copied. Paste it into your message.';
+      return words.copied;
     } catch {
-      return hu ? 'A küldés nem sikerült. Jelöld ki a szöveget, és másold ki.' : 'Sending did not work. Select the text and copy it.';
+      return words.failed;
     }
   };
 

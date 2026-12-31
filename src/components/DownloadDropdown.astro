@@ -19,7 +19,8 @@
  */
 import { STORE_LINKS } from '../lib/constants';
 import StoreIcon from './StoreIcon.astro';
-import type { Lang } from '../i18n/strings';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../lib/places';
 
 interface Props {
   lang: Lang;
@@ -33,10 +34,10 @@ interface Props {
 }
 const { lang, variant = 'primary', id = 'download-dd', label, align = 'left' } = Astro.props;
 
-const triggerLabel = label ?? (lang === 'hu' ? 'Töltsd le ingyen' : 'Download free');
-const menuLabel = lang === 'hu' ? 'Letöltési lehetőségek' : 'Download options';
+const t = ui[lang].download;
+const triggerLabel = label ?? t.free;
 const stores = [
-  { store: 'apple', name: 'App Store', tag: lang === 'hu' ? 'iPhone és iPad' : 'iPhone & iPad', href: STORE_LINKS.appStore },
+  { store: 'apple', name: 'App Store', tag: t.ipad, href: STORE_LINKS.appStore },
   { store: 'google', name: 'Google Play', tag: 'Android', href: STORE_LINKS.playStore },
 ] as const;
 
@@ -73,7 +74,7 @@ const wrapperClass = variant === 'cta' ? 'relative block w-full' : 'relative inl
     id={`${id}-menu`}
     data-download-menu
     role="menu"
-    aria-label={menuLabel}
+    aria-label={t.options}
     hidden
     class:list={['nx-popover', align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left']}
   >
