@@ -485,4 +485,4 @@ html.dark .month-sheet::before { filter: sepia(0.4) brightness(0.8); }
 }
 
 /* Gloock has no Greek letters. One typeface per line looks calmer than its commas between Georgia's words. */
-:lang(el) :is(h1:not(.print-title), h2, h3, .wall-hero-lead) { font-family: Georgia, serif; }
+:lang(el) :is(h1:not(.print-title), h2:not(.wall-hero-more h2), h3, .wall-hero-lead) { font-family: Georgia, serif; }
