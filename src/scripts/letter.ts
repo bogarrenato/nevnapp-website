@@ -63,7 +63,7 @@ export function startLetter(section: HTMLElement, iso: string): (name: string) =
     heading.style.setProperty('--letters', String(Math.max(5, name.length)));
   };
 
-  /** Fold down, fold up, slip in, close, turn over: 1.9 seconds, inside the click's permission to share. */
+  /** Fold down, fold up, slip in, close, turn over. */
   const fold = async (): Promise<Animation[]> => {
     const [scene, letter, flap, pocket, face] = parts;
     if (isCalm() || !scene || !letter || !flap || !pocket || !face) return [];
@@ -112,14 +112,20 @@ export function startLetter(section: HTMLElement, iso: string): (name: string) =
     if (send.disabled) return;
     send.disabled = true;
     void (async () => {
+      // First of all: an iPhone allows sharing and copying only at the tap itself.
+      const answer = await share();
+      note.textContent = answer;
+      window.setTimeout(() => { note.textContent = ''; }, NOTE_MS);
+      if (answer === words.notYet || answer === words.failed) {
+        send.disabled = false;
+        return;
+      }
       const box = parts[0]?.getBoundingClientRect();
       if (box && (box.bottom > window.innerHeight || box.top < 0)) {
         parts[0]?.scrollIntoView({ block: 'end', behavior: isCalm() ? 'auto' : 'smooth' });
         await new Promise((resolve) => window.setTimeout(resolve, SCROLL_MS));
       }
       const animations = await fold();
-      note.textContent = await share();
-      window.setTimeout(() => { note.textContent = ''; }, NOTE_MS);
       await new Promise((resolve) => window.setTimeout(resolve, animations.length ? 900 : 0));
       animations.forEach((animation) => animation.reverse());
       await Promise.all(animations.map((animation) => animation.finished));

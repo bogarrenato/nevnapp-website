@@ -165,16 +165,17 @@ test('phone: a sheet that is only lifted lies down as soon as the page scrolls',
 });
 
 /** A first visit, as in the browser inside a messenger: nothing is stored, the cookie question is open. */
-async function firstVisit(width, height) {
+async function firstVisit(width, height, canShare = false) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
   await context.route((url) => !url.href.startsWith(origin), (route) => route.abort());
-  await context.addInitScript(() => {
+  await context.addInitScript((shares) => {
     delete Navigator.prototype.share;
+    if (shares) Navigator.prototype.share = async ({ text }) => { window.shared = text; };
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { window.copied = text; } } });
     const Real = window.AudioContext;
     window.grains = 0;
     window.AudioContext = class extends Real { createBufferSource() { window.grains += 1; return super.createBufferSource(); } };
-  });
+  }, canShare);
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   await page.goto(origin + '/', { waitUntil: 'load' });
@@ -209,11 +210,19 @@ test('phone: where nothing can be shared, the button says copy and the answer is
   const send = page.locator('[data-letter-send]');
   assert.match(await send.innerText(), /másol/i);
   await send.scrollIntoViewIfNeeded();
-  await send.evaluate((button) => button.click());
+  // An iPhone allows copying and sharing only at the tap itself, not after an animation.
+  assert.ok(await send.evaluate((button) => { button.click(); return window.copied?.length ?? 0; }) > 10, 'copied at the tap');
   await page.waitForFunction(() => document.querySelector('[data-letter-note]').textContent !== '');
   await settled(page);
-  assert.ok(await page.evaluate(() => window.copied.length) > 10);
   const note = await box(page, '[data-letter-note]');
   assert.ok(note.y >= 0 && note.y + note.height <= 664, `the note is at ${note.y}`);
+  await page.context().close();
+});
+
+test('phone: the share window opens at the tap itself', async () => {
+  const page = await firstVisit(390, 664, true);
+  const send = page.locator('[data-letter-send]');
+  assert.match(await send.innerText(), /küld/i);
+  assert.ok(await send.evaluate((button) => { button.click(); return window.shared?.length ?? 0; }) > 10, 'shared at the tap');
   await page.context().close();
 });
