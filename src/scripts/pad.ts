@@ -66,18 +66,34 @@ class PaperSound {
     if (this.context) {
       void this.context.close();
       this.context = undefined;
+      this.playInSilentMode(false);
       return false;
     }
+    this.playInSilentMode(true);
     this.context = new AudioContext();
     this.noise = this.context.createBuffer(1, this.context.sampleRate * 0.4, this.context.sampleRate);
     const samples = this.noise.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.35);
+    this.tear();
     return true;
   }
 
-  rip(force: number): void {
+  /** iPhones mute web audio with the ring switch, even right after the visitor asked for sound. */
+  private playInSilentMode(isOn: boolean): void {
+    const session: unknown = 'audioSession' in navigator ? navigator.audioSession : undefined;
+    if (session instanceof Object) Object.assign(session, { type: isOn ? 'playback' : 'auto' });
+  }
+
+  /** One short tear, for the switch itself and for flat paper. */
+  tear(): void {
+    for (let i = 0; i < 7; i++) this.rip(1, i * 0.045);
+  }
+
+  rip(force: number, delay = 0): void {
     if (!this.context || !this.noise) return;
-    const now = this.context.currentTime;
+    // A call or another app may have paused it.
+    if (this.context.state !== 'running') void this.context.resume();
+    const now = this.context.currentTime + delay;
     const grain = this.context.createBufferSource();
     const filter = this.context.createBiquadFilter();
     const gain = this.context.createGain();
@@ -259,6 +275,7 @@ export class Pad {
     flat.className = 'cal-flat';
     flat.setAttribute('aria-hidden', 'true');
     this.root.append(flat);
+    sound.tear();
     this.show(next);
     this.onDay?.(next);
     flat.animate(
@@ -332,6 +349,8 @@ export class Pad {
       }
       sheet.pull(last.x, last.y);
     });
+    // Once the paper is in the hand, neither the page nor the app around it may scroll away with the finger.
+    this.root.addEventListener('touchmove', (event) => { if (from && dragged && event.cancelable) event.preventDefault(); }, { passive: false });
     const letGo = (): void => {
       from = undefined;
       sheet?.release();

@@ -8,7 +8,7 @@ import { dayFrom, isCalm, loadYear } from './pad';
 import { texts } from './texts';
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-const NOTE_MS = 5000;
+const NOTE_MS = 8000;
 const TEXTS_PER_NAME = 40;
 const SCROLL_MS = 380;
 /** Longer texts would not fit on the middle third of the sheet. */
@@ -35,6 +35,9 @@ export function startLetter(section: HTMLElement, iso: string): (name: string) =
   let year: Year | undefined;
   let turn = 0;
   to.value = heading.textContent ?? '';
+  // Browsers inside other apps often have no share window: say what the button will do there.
+  const canShare = 'share' in navigator;
+  if (!canShare) send.textContent = words.copy;
 
   /** The sheet carries the person's own day; returns whether that is today. */
   const writeDay = (name: string): boolean => {
@@ -84,7 +87,7 @@ export function startLetter(section: HTMLElement, iso: string): (name: string) =
   const share = async (): Promise<string> => {
     const signature = from.value.trim();
     const message = [text.textContent ?? '', signature && `${words.love} ${signature}`].filter(Boolean).join('\n\n');
-    if (navigator.share) {
+    if (canShare) {
       try {
         await navigator.share({ text: message });
         return '';

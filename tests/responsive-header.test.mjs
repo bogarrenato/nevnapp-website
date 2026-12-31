@@ -136,6 +136,11 @@ const calendars = (page) => page.evaluate(() => ['[data-hero] .cal', '[data-year
 test('phone: the calendars keep their size while the address bar hides', async () => {
   const page = await open(390, 664);
   await settled(page);
+  const [opening] = await calendars(page);
+  await page.setViewportSize({ width: 390, height: 680 });
+  await settled(page);
+  assert.ok((await calendars(page))[0] > opening, 'a window that is still sliding open measures again');
+  await page.touchscreen.tap(8, 300);
   const before = await page.evaluate(() => document.documentElement.scrollHeight);
   const sizes = await calendars(page);
   for (const height of [700, 745]) await page.setViewportSize({ width: 390, height });
@@ -156,5 +161,59 @@ test('phone: a sheet that is only lifted lies down as soon as the page scrolls',
   await page.evaluate(() => scrollTo({ top: 60, behavior: 'instant' }));
   await page.waitForSelector('.paper-stage[hidden]', { state: 'attached', timeout: 400 });
   assert.match(await page.locator('[data-hero] .print-title').innerText(), /^Ma\s/);
+  await page.context().close();
+});
+
+/** A first visit, as in the browser inside a messenger: nothing is stored, the cookie question is open. */
+async function firstVisit(width, height) {
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+  await context.route((url) => !url.href.startsWith(origin), (route) => route.abort());
+  await context.addInitScript(() => {
+    delete Navigator.prototype.share;
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { window.copied = text; } } });
+    const Real = window.AudioContext;
+    window.grains = 0;
+    window.AudioContext = class extends Real { createBufferSource() { window.grains += 1; return super.createBufferSource(); } };
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  await page.goto(origin + '/', { waitUntil: 'load' });
+  await page.waitForSelector('html.paper-ready');
+  return page;
+}
+
+for (const [width, height] of [[360, 640], [390, 664], [412, 700]]) {
+  test(`first visit at ${width}px: the cookie question leaves the calendar's buttons free, and tearing does not move them`, async () => {
+    const page = await firstVisit(width, height);
+    const before = await box(page, '[data-tear]');
+    await page.locator('[data-tear]').tap();
+    await page.locator('[data-back-today]').waitFor();
+    assert.deepEqual(await box(page, '[data-tear]'), before, 'a second tap must not land on another button');
+    const back = await box(page, '[data-back-today]');
+    assert.ok(back.height >= 44 && back.width >= 60, `${back.width}x${back.height}`);
+    await page.locator('[data-back-today]').tap();
+    await page.waitForFunction(() => /^Ma\s/.test(document.querySelector('[data-hero] .print-title').innerText));
+    await page.context().close();
+  });
+}
+
+test('phone: switching the sound on is heard at once', async () => {
+  const page = await firstVisit(390, 664);
+  await page.locator('[data-sound]').tap();
+  assert.ok(await page.evaluate(() => window.grains) > 0);
+  await page.context().close();
+});
+
+test('phone: where nothing can be shared, the button says copy and the answer is on the screen', async () => {
+  const page = await firstVisit(390, 664);
+  const send = page.locator('[data-letter-send]');
+  assert.match(await send.innerText(), /másol/i);
+  await send.scrollIntoViewIfNeeded();
+  await send.evaluate((button) => button.click());
+  await page.waitForFunction(() => document.querySelector('[data-letter-note]').textContent !== '');
+  await settled(page);
+  assert.ok(await page.evaluate(() => window.copied.length) > 10);
+  const note = await box(page, '[data-letter-note]');
+  assert.ok(note.y >= 0 && note.y + note.height <= 664, `the note is at ${note.y}`);
   await page.context().close();
 });

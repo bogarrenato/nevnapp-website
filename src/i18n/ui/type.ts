@@ -23,7 +23,7 @@ export interface Ui {
   search: { before: string; after: string; go: string; missing: string; empty: string; all: string };
   week: { heading: string; full: string; tomorrow: string; few: string; later: string };
   year: { heading: string; hint: string; askTitle: string; askText: string; stops: readonly [Stop, Stop, Stop, Stop, Stop, Stop, Stop] };
-  letter: { heading: string; today: string; notif: string; other: string; write: string; to: string; send: string; another: string; love: string; yourName: string; signature: string; friend: string; notYet: string; copied: string; failed: string };
+  letter: { heading: string; today: string; notif: string; other: string; write: string; to: string; send: string; copy: string; another: string; love: string; yourName: string; signature: string; friend: string; notYet: string; copied: string; failed: string };
   card: { save: string; share: string; greet: string; page: string; close: string; label: string; alsoDates: string; alsoCount: string; noMeaning: string; saved: string; saveFailed: string; linkCopied: string; shareFailed: string };
   ending: { heading: string; text: string; screen: string };
   meta: { title: string; titleNone: string; description: string };

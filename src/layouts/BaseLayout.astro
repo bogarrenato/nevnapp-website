@@ -157,8 +157,10 @@ const jsonLdEntries = jsonLd
         // the height is measured once and again only when the phone is turned.
         if (matchMedia('(pointer: coarse)').matches) {
           var width = 0;
+          var isTouched = false;
           var measure = function () {
-            if (innerWidth === width) return;
+            // A window that is still sliding open may measure until it is touched.
+            if (innerWidth === width && (isTouched || scrollY)) return;
             width = innerWidth;
             var ruler = root.appendChild(document.createElement('i'));
             ruler.style.cssText = 'position:fixed;height:100svh;visibility:hidden';
@@ -168,6 +170,7 @@ const jsonLdEntries = jsonLd
           };
           measure();
           addEventListener('resize', measure);
+          addEventListener('touchstart', function () { isTouched = true; }, { once: true, passive: true });
         }
         setTimeout(function () { if (!root.hasAttribute('data-reveal-ready')) root.classList.add('reveal-all'); }, 2500);
       })();

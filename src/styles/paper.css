@@ -67,6 +67,8 @@ html.dark {
     calc(var(--left) * 14px) calc(var(--left) * 11.2px) 0 var(--edge-dark);
 }
 .cal-shadow {
+  /* It reaches over the buttons below the calendar. */
+  pointer-events: none;
   position: absolute;
   inset: 2cqw 1cqw 1cqw 3cqw;
   translate: calc(6px + var(--left) * 26px) calc(10px + var(--left) * 26px);
@@ -93,6 +95,8 @@ html:not(.dark) .cal-light { display: none; }
   text-align: center;
 }
 .cal-grip { position: absolute; right: 0; bottom: 0; z-index: 4; width: 46%; height: 34%; touch-action: none; }
+/* Thumbs scroll along this edge: on phones only the curled corner itself holds the page. */
+@media (pointer: coarse) { .cal-grip { width: 36%; height: 26%; } }
 .paper-ready .cal { cursor: grab; }
 .paper-ready .cal[data-held] { cursor: grabbing; }
 .cal-flat { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
@@ -141,13 +145,21 @@ html.dark .wall-hero { background-image: linear-gradient(transparent 45%, rgb(27
 .wall-hero .cal { width: clamp(13.5rem, min(84vw, (var(--screen) - 19rem) * 0.662), 29.5rem); }
 .wall-hero-copy { display: grid; gap: 1.25rem; justify-items: start; width: 100%; max-width: 30rem; }
 .wall-hero-lead { font-family: var(--font-display); font-size: clamp(1.625rem, 1.1rem + 2vw, 2.875rem); line-height: 1.08; text-wrap: balance; }
+/* Two lines before and after a tear, so nothing below moves. */
+@media (max-width: 59.99rem) { .wall-hero-lead { min-height: 2.16em; } }
 .wall-hero-stores { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .wall-hero-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.875rem; font-size: 1rem; }
 .wall-hero-more[hidden] { display: none; }
 .wall-hero-more h2 { font: 600 1rem/1.5 var(--font-body); color: var(--nx-muted); }
 .wall-hero-more ul { display: flex; flex-wrap: wrap; gap: 0 0.875rem; list-style: none; }
 
-.cal-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 1.25rem; min-height: 2.75rem; }
+.cal-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; width: max(100%, min(100vw - 0.5rem, 26rem)); }
+@media (min-width: 60rem) { .cal-controls { width: 100%; } }
+/* The tear button keeps its place when the way back appears, so a second tap cannot land on that. */
+.cal-controls [data-tear] { grid-area: 1 / 2; }
+.cal-controls [data-sound] { grid-area: 1 / 1; justify-self: end; }
+.cal-controls [data-back-today] { grid-area: 1 / 3; justify-self: start; }
+.cal-controls .paper-link { padding-inline: 0.5rem; line-height: 1.2; text-align: left; text-wrap: balance; }
 html:not(.js) [data-needs-js] { display: none; }
 
 @media (min-width: 60rem) {
@@ -317,6 +329,8 @@ html.dark .year-walls::after { content: ""; position: absolute; inset: 0; backgr
 .letter-field input:focus, .post-sign input:focus { outline: none; border-bottom-width: 3px; }
 .letter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
 .letter-note { min-height: 1.5rem; }
+/* The page has moved down to the envelope by then, so the answer comes to the visitor. */
+@media (max-width: 59.99rem) { .letter-note span:not(:empty) { position: fixed; right: 0.75rem; bottom: 0.75rem; left: 0.75rem; z-index: 80; padding: 1rem 1.25rem; border-radius: 0.375rem; background: var(--nx-invert-bg); color: var(--nx-invert-ink); font-weight: 600; line-height: 1.4; text-align: center; box-shadow: var(--nx-shadow); } }
 .paper-btn-go { background: var(--nx-fill); color: #fff; }
 .paper-btn:disabled { opacity: 0.6; cursor: default; }
 
@@ -416,7 +430,7 @@ html.dark .month-sheet::before { filter: sepia(0.4) brightness(0.8); }
   .wall-hero-cal { grid-area: 1 / 2; grid-auto-flow: column; align-items: center; }
   .wall-hero .cal { width: calc((var(--screen) - 6rem) * 0.662); }
   .wall-hero-copy { grid-area: 1 / 1; gap: 0.75rem; }
-  .cal-controls { flex-direction: column; }
+  .cal-controls { display: flex; flex-direction: column; width: auto; }
   .year.is-live .year-stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2rem; padding: 4.75rem 1.5rem calc(0.75rem + var(--bar-room)); }
   .year.is-live .year-pad { grid-area: 1 / 2; }
   .year.is-live .cal { width: calc((var(--screen) - 6.5rem) * 0.662); }
