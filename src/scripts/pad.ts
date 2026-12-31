@@ -117,6 +117,8 @@ export class Pad {
   private readonly scene: HTMLElement | null;
   /** Whoever pulled last has the sheet; an older hand lets go by itself. */
   private hand = 0;
+  /** The sheet a click is already tearing: the next click takes the next day. */
+  private ripping: Sheet | undefined;
 
   constructor(readonly root: HTMLElement, private readonly lang: Lang, private readonly today: string) {
     const print = root.querySelector<HTMLElement>('[data-print]');
@@ -228,27 +230,30 @@ export class Pad {
   async rip(target?: CalendarDay, seconds = 0.42): Promise<void> {
     const stageNow = isCalm() ? undefined : await loadStage().catch(() => undefined);
     // A sheet that is lifted but still whole already has the next day under it.
-    const lifted = this.active?.isWhole ? this.active : undefined;
+    const isRipping = this.active !== undefined && this.active === this.ripping;
+    const lifted = this.active?.isWhole && !isRipping ? this.active : undefined;
     const next = target ?? (lifted ? this.current : this.tomorrow);
     if (isCalm() || !this.hasPhoto) { this.show(next); this.onDay?.(next); return; }
     if (!stageNow) { this.ripFlat(next); return; }
     if (lifted) this.show(next);
-    else this.active?.release();
+    else if (!isRipping) this.active?.release();
     const sheet = lifted ?? this.lift(stageNow, next, true);
     if (!sheet) return;
     const box = this.root.getBoundingClientRect();
     const x = box.left + this.offset.x + box.width * 0.9;
     const y = box.top + this.offset.y + box.height * 0.94;
     const hand = ++this.hand;
+    this.ripping = sheet;
     sheet.grab(x, y);
     const start = performance.now();
+    const isMine = (): boolean => this.hand === hand || this.active !== sheet;
     const swing = (Math.random() - 0.35) * 0.35;
     await new Promise<void>((resolve) => {
       const move = (now: number): void => {
         if (sheet.detached || sheet.gone) { sheet.release(); resolve(); return; }
         const t = (now - start) / 1000 / seconds;
-        if (this.hand === hand && t < 1.6) sheet.pull(x + box.width * swing * t * t, y + box.height * 0.34 * t * t);
-        else if (this.hand === hand && sheet.isHeld) sheet.release();
+        if (isMine() && t < 1.6) sheet.pull(x + box.width * swing * t * t, y + box.height * 0.34 * t * t);
+        else if (isMine() && sheet.isHeld) sheet.release();
         requestAnimationFrame(move);
       };
       requestAnimationFrame(move);
@@ -323,6 +328,7 @@ export class Pad {
         dragged = true;
         this.root.setPointerCapture(event.pointerId);
         this.hand++;
+        this.ripping = undefined;
         void loadStage().then((stageNow) => {
           if (!from) return;
           sheet = this.active ?? this.lift(stageNow, this.tomorrow, false);
