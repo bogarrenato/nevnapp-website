@@ -170,6 +170,9 @@ export class Pad {
     this.root.style.setProperty('--left', shareOfYearLeft(day.month, day.day).toFixed(3));
   }
 
+  /** Without its photo a loose sheet would be a black hole. */
+  private get hasPhoto(): boolean { return this.photo.complete && this.photo.naturalWidth > 0; }
+
   /** Photo and print of the current sheet, flattened into one picture. */
   private snapshot(): SheetSource {
     const box = this.root.getBoundingClientRect();
@@ -189,7 +192,7 @@ export class Pad {
 
   /** Lifts today's sheet off the page; the next day is already under it. */
   private lift(stageNow: PaperStage, next: CalendarDay, weak: boolean): Sheet | undefined {
-    if (!paper) return undefined;
+    if (!paper || !this.hasPhoto) return undefined;
     const kept = { html: this.print.innerHTML, day: this.current };
     const source = this.snapshot();
     const events: SheetEvents = {
@@ -227,7 +230,7 @@ export class Pad {
     // A sheet that is lifted but still whole already has the next day under it.
     const lifted = this.active?.isWhole ? this.active : undefined;
     const next = target ?? (lifted ? this.current : this.tomorrow);
-    if (isCalm()) { this.show(next); this.onDay?.(next); return; }
+    if (isCalm() || !this.hasPhoto) { this.show(next); this.onDay?.(next); return; }
     if (!stageNow) { this.ripFlat(next); return; }
     if (lifted) this.show(next);
     else this.active?.release();

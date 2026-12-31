@@ -9,12 +9,17 @@ import { strings, type Lang } from '../i18n/strings';
 import { STORE_LINKS } from '../lib/constants';
 import { getEntryByDate } from '../lib/names';
 import appHu from '../assets/paper/app-hu.png';
+import appHuDark from '../assets/paper/app-hu-dark.png';
 import appEn from '../assets/paper/app-en.png';
+import appEnDark from '../assets/paper/app-en-dark.png';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const hu = lang === 'hu';
 const t = strings[lang];
+/** The app wears the page's theme. CSS hides the other one, so a lazy image is only loaded when shown. */
+const screens = [{ theme: 'light', src: hu ? appHu : appEn }, { theme: 'dark', src: hu ? appHuDark : appEnDark }];
+const screenAlt = hu ? 'A NévnapTárX app nyitóképernyője: a mai névnap és a következő napok névnapjai.' : 'Home screen of the NévnapTárX app with today’s name day and the days after it.';
 
 /** Where each sheet landed: x and y in % of the heap, turn in degrees, and its day. */
 const fallen: Array<[number, number, number, number, number]> = [
@@ -39,7 +44,7 @@ const sheets = fallen.map(([x, y, turn, month, day]) => ({ x, y, turn, day, mont
       <div class="leaf" aria-hidden="true" style={`--x:${sheet.x};--y:${sheet.y};--turn:${sheet.turn}deg`}><small>{sheet.month}</small><b>{sheet.day}</b><span>{sheet.names.join(', ')}</span></div>
     ))}
     <div class="heap-phone">
-      <Image src={hu ? appHu : appEn} width={640} quality={82} format="webp" loading="lazy" alt={hu ? 'A NévnapTárX app nyitóképernyője: a mai névnap és a következő napok névnapjai.' : 'Home screen of the NévnapTárX app with today’s name day and the days after it.'} />
+      {screens.map(({ theme, src }) => <Image class={`app-${theme}`} src={src} width={640} quality={82} format="webp" loading="lazy" alt={screenAlt} />)}
     </div>
     {sheets.slice(10).map((sheet) => (
       <div class="leaf" aria-hidden="true" style={`--x:${sheet.x};--y:${sheet.y};--turn:${sheet.turn}deg`}><small>{sheet.month}</small><b>{sheet.day}</b><span>{sheet.names.join(', ')}</span></div>

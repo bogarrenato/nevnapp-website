@@ -364,6 +364,8 @@ html.dark .year-walls::after { content: ""; position: absolute; inset: 0; backgr
 .heap { position: relative; display: grid; justify-items: center; height: clamp(30rem, 56vw, 44rem); margin-top: 3rem; }
 .heap-phone { width: clamp(15rem, 25vw, 20rem); height: max-content; padding: 0.625rem; border-radius: 3.25rem; background: #0f0b0e; box-shadow: 0 30px 50px -18px rgb(var(--cal-shade) / 0.6); position: relative; }
 .heap-phone img { display: block; width: 100%; height: auto; border-radius: 2.7rem; }
+html.dark .heap-phone { box-shadow: 0 0 0 1px rgb(255 240 220 / 0.22), 0 30px 50px -18px rgb(var(--cal-shade) / 0.6); }
+html.dark .app-light, html:not(.dark) .app-dark { display: none; }
 .leaf { position: absolute; left: calc(var(--x) * 1%); top: calc(38% + var(--y) * 0.75%); display: grid; justify-items: center; align-content: start; width: clamp(8.5rem, 15vw, 13rem); aspect-ratio: 0.72; padding: 1rem 0.5rem; translate: -50% 0; rotate: var(--turn); box-shadow: inset 0 0 0 1px rgb(var(--cal-shade) / 0.1), inset -20px -30px 40px -30px rgb(var(--cal-shade) / 0.35); }
 .leaf small { font-size: 0.9375rem; font-weight: 600; }
 .leaf b { font: 400 clamp(3.5rem, 6.5vw, 5.5rem)/1 var(--font-display); }
