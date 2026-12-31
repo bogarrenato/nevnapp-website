@@ -35,12 +35,12 @@ const dayOfYear = Math.round((Date.UTC(today.year, today.month - 1, today.day) -
       <div class="cal-controls" data-needs-js>
         <button type="button" class="paper-btn" data-tear>{t.hero.tear}</button>
         <button type="button" class="paper-link" data-sound aria-pressed="false">{t.hero.sound}</button>
-        <button type="button" class="paper-link" data-back-today hidden>{t.hero.back}</button>
+        <button type="button" class="paper-link" data-back-today data-away>{t.hero.back}</button>
       </div>
     </div>
 
     <div class="wall-hero-copy">
-      <p class="wall-hero-lead" data-lead>{t.hero.lead} <span data-upcoming-names="1">{upcoming[0]?.names}</span>. <span data-needs-js>{t.hero.then}</span></p>
+      <p class="wall-hero-lead" data-lead><span data-lead-today>{t.hero.lead} <span data-upcoming-names="1">{upcoming[0]?.names}</span>. <span data-needs-js>{t.hero.then}</span></span><span data-lead-next data-away></span></p>
       <NameSearch place={place} id="hero-search" />
       <div class="wall-hero-stores" role="group" aria-label={t.download.app}>
         <StoreBadge store="apple" href={STORE_LINKS.appStore} lang={lang} />

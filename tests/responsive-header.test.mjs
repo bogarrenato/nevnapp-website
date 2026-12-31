@@ -226,3 +226,59 @@ test('phone: the share window opens at the tap itself', async () => {
   assert.ok(await send.evaluate((button) => { button.click(); return window.shared?.length ?? 0; }) > 10, 'shared at the tap');
   await page.context().close();
 });
+
+/** Where everything on the first screen stands, except the print on the sheet itself. */
+const standing = (page) => page.evaluate(() => Object.fromEntries(['.cal', '[data-tear]', '[data-sound]', '[data-lead]', '#hero-search', '.wall-hero-stores', '[data-daily="secondary-links"]'].map((selector) => {
+  const { x, y, width, height } = document.querySelector('[data-hero]').querySelector(selector).getBoundingClientRect();
+  return [selector, [x, y + scrollY, width, height].map(Math.round)];
+}).concat([['page', document.documentElement.scrollHeight]])));
+
+for (const [width, height, path] of [[1512, 752, '/'], [1280, 720, '/'], [1024, 768, '/'], [844, 390, '/'], [390, 664, '/'], [360, 640, '/pl'], [360, 640, '/el'], [1280, 720, '/el']]) {
+  test(`${path} at ${width}x${height}: tearing, going back and an unknown name move nothing on the first screen`, async () => {
+    const page = await open(width, height, path);
+    await page.waitForSelector('html.paper-ready');
+    await settled(page);
+    const before = await standing(page);
+    for (let tear = 1; tear <= 6; tear++) {
+      const said = await page.locator('[data-announce]').textContent();
+      await page.locator('[data-tear]').click();
+      await page.waitForFunction((text) => document.querySelector('[data-announce]').textContent !== text, said);
+      await page.waitForTimeout(450);
+      assert.deepEqual(await standing(page), before, `after tear ${tear}`);
+    }
+    await page.locator('[data-back-today]').click();
+    await page.waitForSelector('[data-back-today][data-away]', { state: 'attached' });
+    assert.deepEqual(await standing(page), before, 'back to today');
+    if (width >= 960) {
+      await page.fill('#hero-search', 'Xqzw');
+      await page.press('#hero-search', 'Enter');
+      await page.waitForFunction(() => document.querySelector('#hero-search-note').textContent !== '');
+      assert.deepEqual(await standing(page), before, 'an unknown name');
+      const [note, stores] = [await box(page, '#hero-search-note'), await box(page, '.wall-hero-stores')];
+      assert.ok(note.y + note.height <= stores.y + 1, 'the answer fits above the store buttons');
+    }
+    await page.context().close();
+  });
+}
+
+for (const [width, path] of [[360, '/'], [390, '/'], [844, '/'], [1280, '/'], [360, '/pl'], [360, '/el'], [1280, '/pl']]) {
+  test(`${path} at ${width}px: another text or another name does not move the letter`, async () => {
+    const page = await open(width, 800, path);
+    await page.waitForSelector('html.paper-ready');
+    await settled(page);
+    const letter = () => page.evaluate(() => ['[data-daily="phone-date"]', '[data-panel="middle"]', '[data-panel="bottom"]', '[data-letter-to]', '[data-letter-send]'].map((selector) => {
+      const { y, height } = document.querySelector(selector).getBoundingClientRect();
+      return [selector, Math.round(y + scrollY), Math.round(height)];
+    }));
+    const before = await letter();
+    for (let turn = 1; turn <= 40; turn++) {
+      await page.evaluate(() => document.querySelector('[data-letter-next]').click());
+      assert.deepEqual(await letter(), before, `text ${turn}`);
+    }
+    for (const name of ['Eta', 'Bernadett', 'Mária', 'Anna', 'Maximilián', 'Maria', 'Θεοδώρα', 'Xqzw']) {
+      await page.fill('[data-letter-to]', name);
+      assert.deepEqual(await letter(), before, name);
+    }
+    await page.context().close();
+  });
+}

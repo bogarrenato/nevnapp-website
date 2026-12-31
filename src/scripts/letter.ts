@@ -13,6 +13,8 @@ const TEXTS_PER_NAME = 40;
 const SCROLL_MS = 380;
 /** Longer texts would not fit on the middle third of the sheet. */
 const LONGEST_TEXT = 150;
+/** A name with more days than this gets no date: the line would not fit above the name. */
+const LISTED_DAYS = 2;
 
 export function startLetter(section: HTMLElement, iso: string): (name: string) => void {
   const { lang, letter: words } = texts;
@@ -43,7 +45,7 @@ export function startLetter(section: HTMLElement, iso: string): (name: string) =
   const writeDay = (name: string): boolean => {
     const found = year && findName(year, name);
     const isToday = [...(found?.main ?? []), ...(found?.other ?? [])].some(({ month, day }) => month === today.month && day === today.day);
-    const date = found ? datesText(lang, found.main) : '';
+    const date = found && found.main.length <= LISTED_DAYS ? datesText(lang, found.main) : '';
     const about = date ? fill(words.other, { name, date }) : words.write;
     if (dateLine) dateLine.textContent = isToday ? printed.date : date;
     if (lead) lead.textContent = isToday ? printed.lead : about;

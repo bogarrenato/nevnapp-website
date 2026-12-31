@@ -145,8 +145,11 @@ html.dark .wall-hero { background-image: linear-gradient(transparent 45%, rgb(27
 .wall-hero .cal { width: clamp(13.5rem, min(84vw, (var(--screen) - 19rem) * 0.662), 29.5rem); }
 .wall-hero-copy { display: grid; gap: 1.25rem; justify-items: start; width: 100%; max-width: 30rem; }
 .wall-hero-lead { font-family: var(--font-display); font-size: clamp(1.625rem, 1.1rem + 2vw, 2.875rem); line-height: 1.08; text-wrap: balance; }
-/* Two lines before and after a tear, so nothing below moves. */
-@media (max-width: 59.99rem) { .wall-hero-lead { min-height: 2.16em; } }
+/* Today's sentence keeps its room under the next one, so a tear moves nothing. */
+.wall-hero-lead { display: grid; align-content: start; min-height: 2.16em; }
+.wall-hero-lead > * { grid-area: 1 / 1; }
+.wall-hero-lead > [data-away] { visibility: hidden; }
+@media (min-width: 60rem) { .wall-hero-lead { align-content: end; } }
 .wall-hero-stores { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .wall-hero-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.875rem; font-size: 1rem; }
 .wall-hero-more[hidden] { display: none; }
@@ -159,6 +162,8 @@ html.dark .wall-hero { background-image: linear-gradient(transparent 45%, rgb(27
 .cal-controls [data-tear] { grid-area: 1 / 2; }
 .cal-controls [data-sound] { grid-area: 1 / 1; justify-self: end; }
 .cal-controls [data-back-today] { grid-area: 1 / 3; justify-self: start; }
+/* It has its room from the start: the column, and with it the whole first screen, stays put when it appears. */
+.cal-controls [data-away] { visibility: hidden; }
 .cal-controls .paper-link { padding-inline: 0.5rem; line-height: 1.2; text-align: left; text-wrap: balance; }
 html:not(.js) [data-needs-js] { display: none; }
 
@@ -222,6 +227,8 @@ html:not(.js) [data-needs-js] { display: none; }
 }
 .ask-note { grid-column: 1 / -1; font-size: 1rem; }
 .ask-note:not(:empty) { margin-top: 0.5rem; }
+/* The column stands on its last line here, so the answer goes into the gap instead of lifting the question. */
+@media (min-width: 60rem) { .ask-note:not(:empty) { position: absolute; top: 100%; left: 0; margin: 0; font-size: 0.9375rem; line-height: 1.25rem; white-space: nowrap; } }
 ::selection { background: var(--nx-fill); color: #fff; }
 
 /* ---------- Paper, page rhythm ---------- */
@@ -323,6 +330,8 @@ html.dark .year-walls::after { content: ""; position: absolute; inset: 0; backgr
 /* ---------- Letter and envelope ---------- */
 .letter-section { display: grid; gap: 2.5rem; padding-block: clamp(5rem, 11vw, 9rem); }
 .letter-copy { display: grid; align-content: center; justify-items: start; gap: 1.125rem; }
+/* One line or two while a name is being typed: the field below stays where it is. */
+@media (max-width: 59.99rem) { .letter-copy .nx-lead { min-height: 2lh; } }
 .letter-form { display: grid; gap: 1.25rem; width: 100%; max-width: 27rem; margin-top: 0.5rem; }
 .letter-field { display: flex; align-items: baseline; gap: 0.75rem; font-size: 1.1875rem; font-weight: 500; white-space: nowrap; }
 .letter-field input, .post-sign input { flex: 1; width: 100%; min-width: 0; min-height: 2.75rem; border-bottom: 2px solid var(--nx-fill); border-radius: 0; background: none; color: inherit; font: 600 1.1875rem/1.3 var(--font-body); }
@@ -343,11 +352,16 @@ html.dark .year-walls::after { content: ""; position: absolute; inset: 0; backgr
 .post-flap { z-index: 0; height: calc(var(--env) * 0.62); bottom: auto; top: calc(100% - var(--env)); transform-origin: 50% 0; transform: perspective(900px) rotateX(180deg); background: color-mix(in srgb, var(--envelope), #3a2618 6%) var(--grain-url); background-blend-mode: multiply; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .post-letter { position: relative; z-index: 4; width: 88%; filter: drop-shadow(0 8px 10px rgb(var(--cal-shade) / 0.24)); }
 .post-panel { display: grid; align-content: center; min-height: 9rem; padding: 0.5rem 1.75rem; text-align: center; backface-visibility: visible; }
+/* Room for the longest text, so another one does not push the signature down. */
+.post-panel[data-panel="middle"] { padding-block: 0.375rem; }
+@media (max-width: 30rem) { .post-panel[data-panel="middle"] { min-height: 11rem; padding-inline: 1rem; } }
+@media (max-width: 24rem) { .post-panel[data-panel="middle"] { min-height: 12.5rem; } }
 .post-panel + .post-panel { box-shadow: inset 0 1px 0 rgb(var(--cal-shade) / 0.16), inset 0 14px 14px -14px rgb(var(--cal-shade) / 0.3); }
 .post-panel:first-child { transform-origin: 50% 100%; }
 .post-panel:last-child { transform-origin: 50% 0; }
-.post-panel-top > p:first-child { font-weight: 600; }
-.post-to { font-family: var(--font-display); font-size: min(3.75rem, 27rem / var(--letters, 9)); line-height: 1.15; }
+.post-panel-top { padding-inline: 0.75rem; }
+.post-panel-top > p:first-child { min-height: 1.5rem; font-weight: 600; }
+.post-to { font-family: var(--font-display); font-size: min(3.75rem, 27rem / var(--letters, 9)); min-height: 4.3125rem; line-height: 1.15; }
 .post-text { font-size: 1.125rem; font-weight: 500; line-height: 1.45; white-space: pre-line; text-wrap: balance; }
 .post-sign { display: flex; align-items: baseline; gap: 0.625rem; font-weight: 600; white-space: nowrap; }
 .post-sign input::placeholder { color: rgb(23 17 26 / 0.62); font-weight: 500; }
@@ -431,6 +445,7 @@ html.dark .month-sheet::before { filter: sepia(0.4) brightness(0.8); }
   .wall-hero .cal { width: calc((var(--screen) - 6rem) * 0.662); }
   .wall-hero-copy { grid-area: 1 / 1; gap: 0.75rem; }
   .cal-controls { display: flex; flex-direction: column; width: auto; }
+  .cal-controls [data-back-today] { width: 0; min-width: 100%; justify-content: center; text-align: center; }
   .year.is-live .year-stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 2rem; padding: 4.75rem 1.5rem calc(0.75rem + var(--bar-room)); }
   .year.is-live .year-pad { grid-area: 1 / 2; }
   .year.is-live .cal { width: calc((var(--screen) - 6.5rem) * 0.662); }

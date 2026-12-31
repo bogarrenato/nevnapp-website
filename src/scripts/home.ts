@@ -1,7 +1,7 @@
 /** Home page: wires the calendars, the name search and the letter. */
 import { monthName } from '../lib/dates';
 import { fill } from '../lib/words';
-import { Pad, dayFrom, loadStage, sound } from './pad';
+import { Pad, dayFrom, loadStage, sound, type CalendarDay } from './pad';
 import { startLetter } from './letter';
 import { startNameCard } from './name-card';
 import { texts } from './texts';
@@ -19,16 +19,28 @@ if (hero && block && iso) {
   const announce = hero.querySelector<HTMLElement>('[data-announce]');
   const tear = hero.querySelector<HTMLButtonElement>('[data-tear]');
   const lead = hero.querySelector<HTMLElement>('[data-lead]');
-  const leadToday = Array.from(lead?.childNodes ?? []);
+  const leadToday = lead?.querySelector('[data-lead-today]');
+  const leadNext = lead?.querySelector('[data-lead-next]');
+  /** Names the next day in the room today's sentence has; a long list is cut, the sheet shows it whole. */
+  const writeNext = (day: CalendarDay): void => {
+    if (!lead || !leadNext) return;
+    leadNext.textContent = '';
+    const room = lead.offsetHeight;
+    const names = pad.namesOn(day);
+    for (let count = Math.max(1, names.length); count > 0; count--) {
+      leadNext.textContent = fill(texts.hero.next, { names: names.slice(0, count).join(', ') || texts.nobody });
+      if (lead.offsetHeight <= room) return;
+    }
+  };
   pad.onDay = (day) => {
     const isToday = day.ahead === 0;
     if (back) {
       if (isToday && document.activeElement === back) tear?.focus({ preventScroll: true });
-      back.hidden = isToday;
+      back.toggleAttribute('data-away', isToday);
     }
-    const after = pad.namesOn(dayFrom(iso, (day.ahead ?? 0) + 1)).join(', ') || texts.nobody;
-    if (isToday) lead?.replaceChildren(...leadToday);
-    else if (lead) lead.textContent = fill(texts.hero.next, { names: after });
+    if (!isToday) writeNext(dayFrom(iso, (day.ahead ?? 0) + 1));
+    leadToday?.toggleAttribute('data-away', !isToday);
+    leadNext?.toggleAttribute('data-away', isToday);
     if (announce) announce.textContent = `${monthName(texts.lang, day.month)} ${day.day}. ${pad.namesOn(day).join(', ') || texts.nobody}`;
   };
   tear?.addEventListener('click', () => { void pad.rip(); });
