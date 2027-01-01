@@ -82,8 +82,9 @@ function buildFacebookCaption(input: {
       ]
     : [`📅 Ma, ${input.dateLabel.toLocaleLowerCase('hu-HU')} nincs kiemelt névnap az adatbázisban.`];
 
-  if (input.meaning && input.meaningName) {
-    lines.push('', `✨ ${input.meaningName} név: ${compactMeaning(input.meaning)}`);
+  const meaning = compactMeaning(input.meaning ?? '');
+  if (meaning) {
+    lines.push('', `✨ ${input.meaningName} név: ${meaning}`);
   }
 
   if (input.primaryNames.length) {
@@ -141,9 +142,11 @@ function toHashtag(value: string): string {
   return value.normalize('NFC').replace(/[^\p{L}\p{N}_]/gu, '');
 }
 
+/** "Az Ábel név héber eredetű; …" → "héber eredetű; …"; empty when the meaning is unknown. */
 function compactMeaning(meaning: string): string {
+  if (/ismeretlen|bizonytalan/iu.test(meaning)) return '';
   return meaning
-    .replace(/^A\s+[^\s]+\s+név\s+/i, '')
+    .replace(/^Az?\s+\S+\s+név\s+/iu, '')
     .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/[\s;,:]+$/u, '');
 }

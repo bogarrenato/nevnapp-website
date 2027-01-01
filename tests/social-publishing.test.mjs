@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { getMorningPhase } from '../scripts/morning-window.mjs';
 import { renderPhotoHtml } from '../scripts/photo-template.mjs';
@@ -136,4 +137,17 @@ test('the daily photo shows every main name once, large, and asks no one to tag'
   for (const name of ['Anna', 'Panna', 'Anikó']) { assert.match(html, new RegExp(`>${name}\\b|</i> ${name}<`, 'u')); }
   assert.match(html, /Ma ünnepel még: Anett</);
   assert.doesNotMatch(html, /[Jj]elöld/);
+});
+
+test('captions read naturally for every day of the year', async () => {
+  const bundle = await build({ entryPoints: ['src/lib/social-card.ts'], bundle: true, write: false, format: 'esm', platform: 'node' });
+  const { buildTodaySocialContent } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+  const captionFor = (iso) => buildTodaySocialContent(new Date(`${iso}T10:00:00Z`)).facebookCaption;
+  assert.match(captionFor('2027-01-02'), /✨ Ábel név: héber eredetű; jelentése: lehelet, mulandóság\n/);
+  assert.match(captionFor('2027-01-01'), /✨ Fruzsina név: görög-magyar eredetű; jelentése: vidám\n/);
+  assert.match(captionFor('2027-01-13'), /győzelmet hozó\n/);
+  for (let day = 0; day < 366; day++) {
+    const caption = captionFor(new Date(Date.UTC(2028, 0, 1 + day)).toISOString().slice(0, 10));
+    assert.doesNotMatch(caption, /név: Az? |ismeretlen|bizonytalan|^✨.*[\s;,:]$/mu, caption);
+  }
 });
