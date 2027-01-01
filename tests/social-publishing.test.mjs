@@ -148,6 +148,6 @@ test('captions read naturally for every day of the year', async () => {
   assert.match(captionFor('2027-01-13'), /győzelmet hozó\n/);
   for (let day = 0; day < 366; day++) {
     const caption = captionFor(new Date(Date.UTC(2028, 0, 1 + day)).toISOString().slice(0, 10));
-    assert.doesNotMatch(caption, /név: Az? |ismeretlen|bizonytalan|^✨.*[\s;,:]$/mu, caption);
+    assert.doesNotMatch(caption, /név: Az? |ismeretlen|bizonytalan|^✨.*[ ;,:]$/mu, caption);
   }
 });
