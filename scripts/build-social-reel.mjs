@@ -1,11 +1,12 @@
 /**
- * Builds dist/social/today-reel.mp4 — the daily 9:16 nameday video posted as a
- * Facebook/Instagram Reel, TikTok and YouTube Short.
+ * Builds dist/social/today.png — the daily 4:5 photo for the Facebook feed — and
+ * dist/social/today-reel.mp4, the 9:16 nameday video posted as a Facebook/Instagram
+ * Reel, TikTok and YouTube Short.
  *
  * Pipeline: scripts/reel-template.mjs renders one HTML page → headless Chromium
  * (Playwright) steps it frame by frame → FFmpeg encodes H.264 + AAC.
  *
- * Requires: `npm run build` first (dist/social/today.json + today.png), FFmpeg on
+ * Requires: `npm run build` first (dist/social/today.json), FFmpeg on
  * PATH, and Playwright's Chromium (`npx playwright install chromium`, once).
  * Optional: REEL_AUDIO_PATH overrides public/audio/reel-music.mp3.
  */
@@ -16,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { PHOTO_SIZE, renderPhotoHtml } from './photo-template.mjs';
 import { DURATION, FPS, REEL_VERSION, pickTheme, prepareReelData, renderReelHtml } from './reel-template.mjs';
 
 const rootDir = process.cwd();
@@ -32,7 +34,7 @@ const audioPath = process.env.REEL_AUDIO_PATH
   : defaultAudioPath;
 const hasAudio = fs.existsSync(audioPath);
 
-if (!fs.existsSync(imagePath) || !fs.existsSync(jsonPath)) {
+if (!fs.existsSync(jsonPath)) {
   throw new Error('Run npm run build before npm run social:reel.');
 }
 
@@ -52,17 +54,14 @@ const data = prepareReelData(meta, {
   meanings: readJson(path.join(rootDir, 'src', 'data', 'name_meanings.json')),
 });
 const theme = pickTheme(meta.date.iso);
-const html = renderReelHtml({
-  data,
-  theme,
-  fontsDir: pathToFileURL(modulesDir).href,
-  iconSrc: pathToFileURL(iconPath).href,
-});
+const look = { data, theme, fontsDir: pathToFileURL(modulesDir).href, iconSrc: pathToFileURL(iconPath).href };
 
 // The page must be a file:// document so it may load the local font files.
 const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nevnap-reel-'));
 const htmlPath = path.join(workDir, 'reel.html');
-fs.writeFileSync(htmlPath, html);
+fs.writeFileSync(htmlPath, renderReelHtml(look));
+const photoHtmlPath = path.join(workDir, 'photo.html');
+fs.writeFileSync(photoHtmlPath, renderPhotoHtml(look));
 
 const { chromium } = await import('playwright');
 let browser;
@@ -76,6 +75,12 @@ try {
 }
 
 try {
+  const photoPage = await browser.newPage({ viewport: PHOTO_SIZE, deviceScaleFactor: 1 });
+  await photoPage.goto(pathToFileURL(photoHtmlPath).href);
+  await photoPage.evaluate(() => window.__ready);
+  await photoPage.screenshot({ path: imagePath, type: 'png' });
+  await photoPage.close();
+
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error));

@@ -1,24 +1,13 @@
-name: Daily TikTok nameday Reel
+name: Manual TikTok nameday Reel
 
 on:
-  schedule:
-    # GitHub cron runs in UTC. Cover both Budapest offsets, then guard below
-    # so the Reel is published once at 06:15 Europe/Budapest year-round.
-    - cron: '15 4 * * *'
-    - cron: '15 5 * * *'
+  # No schedule: TikTok lets this unaudited app post only privately.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  keepalive:
-    permissions:
-      actions: write
-    uses: ./.github/workflows/scheduled-keepalive.yml
-    with:
-      workflow: tiktok-daily-reel.yml
-
   post:
     # Keep the reel renderer on an OS supported by the pinned Playwright version.
     runs-on: ubuntu-24.04
@@ -75,12 +64,4 @@ jobs:
           TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
           TIKTOK_PRIVACY_LEVEL: ${{ vars.TIKTOK_PRIVACY_LEVEL }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            budapest_offset="$(TZ=Europe/Budapest date +%z)"
-            schedule="${{ github.event.schedule }}"
-            if { [ "$budapest_offset" = "+0200" ] && [ "$schedule" != "15 4 * * *" ]; } || { [ "$budapest_offset" = "+0100" ] && [ "$schedule" != "15 5 * * *" ]; }; then
-              echo "Skipping duplicate offset schedule: schedule=$schedule, Budapest offset=$budapest_offset."
-              exit 0
-            fi
-          fi
           npm run tiktok:reel

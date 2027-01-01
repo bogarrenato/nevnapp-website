@@ -1,24 +1,13 @@
-name: Daily YouTube nameday Short
+name: Manual YouTube nameday Short
 
 on:
-  schedule:
-    # GitHub cron runs in UTC. Cover both Budapest offsets, then guard below
-    # so the Short is published once at 06:20 Europe/Budapest year-round.
-    - cron: '20 4 * * *'
-    - cron: '20 5 * * *'
+  # No schedule: the Google authorization of this app has expired.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  keepalive:
-    permissions:
-      actions: write
-    uses: ./.github/workflows/scheduled-keepalive.yml
-    with:
-      workflow: youtube-daily-short.yml
-
   post:
     # Match the runner supported by the pinned Playwright Chromium build.
     runs-on: ubuntu-24.04
@@ -75,12 +64,4 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY_STATUS: ${{ vars.YOUTUBE_PRIVACY_STATUS || 'public' }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            budapest_offset="$(TZ=Europe/Budapest date +%z)"
-            schedule="${{ github.event.schedule }}"
-            if { [ "$budapest_offset" = "+0200" ] && [ "$schedule" != "20 4 * * *" ]; } || { [ "$budapest_offset" = "+0100" ] && [ "$schedule" != "20 5 * * *" ]; }; then
-              echo "Skipping duplicate offset schedule: schedule=$schedule, Budapest offset=$budapest_offset."
-              exit 0
-            fi
-          fi
           npm run youtube:reel

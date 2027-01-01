@@ -1,7 +1,7 @@
 name: Manual Facebook nameday photo
 
 on:
-  # Daily Facebook publishing uses facebook-daily-reel.yml, not photos.
+  # Published daily by morning-posts.yml.
   workflow_dispatch:
 
 permissions:

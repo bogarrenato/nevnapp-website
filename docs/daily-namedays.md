@@ -16,13 +16,13 @@ The live daily page no longer depends on GitHub scheduling. GitHub may disable
 scheduled workflows in a public repository after 60 days of repository
 inactivity. Re-enable the daily workflow for fresh static fallback files and
 social images/videos, but this is no longer necessary for the live homepage.
-The deploy, Facebook Reel and Instagram Reel workflows now also call the
+The deploy, morning posts and Facebook Reel workflows now also call the
 GitHub workflow-enable API on every scheduled/manual run to renew their
 inactivity timer. This needs only the job-scoped `actions: write` permission;
 no extra personal token, dummy commits or local computer is needed.
 
 Production deployment runs on pushes to `main`, manual dispatch and once daily
-at 00:17 Europe/Budapest, ahead of the 05:00 Reel workflows. It verifies the
+at 00:17 Europe/Budapest, ahead of the 05:30 posts. It verifies the
 live daily date, Reel version and SHA-256 of the served MP4. No public deployment
 hook or extra secret is required. The existing GitHub Cloudflare secrets are
 used for deployment.
@@ -42,16 +42,24 @@ only in the test worker, never as a public endpoint or URL option.
 
 ## Daily social publishing
 
-Facebook and Instagram Reel workflows are both scheduled for 05:00 Europe/Budapest year-round.
-Facebook photos are manual-only and have no scheduled trigger.
-GitHub scheduling may delay those times. Both retain manual `workflow_dispatch`
+`morning-posts.yml` publishes the Facebook photo and the Instagram Reel at 05:30
+Europe/Budapest. GitHub starts scheduled runs 3-10 hours late, so it is scheduled
+hourly from 19:47 to 00:47: the first run that starts between 22:00 and 05:30
+waits (`scripts/morning-window.mjs`), deploys today's media if it is missing and
+posts at 05:30. Queued later runs, and runs until 18:00, publish only what is
+missing that day. `facebook-daily-reel.yml` adds the video from 11:00 on.
+The photo layout is `scripts/photo-template.mjs`; `npm run social:reel` renders
+it together with the video. The caption asks a question on purpose: Facebook
+reduces the reach of Pages that ask people to tag someone.
+
+All of them retain manual `workflow_dispatch`
 in Actions, use the existing Meta secrets, and fail visibly if credentials
 are missing or the API rejects them. Future token expiry/revocation requires
 renewing the affected Meta secret; it cannot be avoided by a schedule.
 
 Before publishing, the scripts check the static `/social/build.json` manifest,
-not only the dynamically current `/social/today.json`. The image date is set
-by Astro and the reel date is set only after FFmpeg succeeds. If either is
+not only the dynamically current `/social/today.json`. Both dates are
+set by `npm run social:reel`, only after the photo and the video are ready. If either is
 stale, run `Daily rebuild & deploy` first; yesterday's media is never posted
 with today's caption. Recent platform posts are checked for the same daily
 nameday header and Budapest publication date to prevent normal manual retries
@@ -86,7 +94,7 @@ revised video on the same date cannot reuse the old cached MP4. The manual
 false by default and is never enabled by the daily schedule. Old platform posts
 are not deleted when publishing a revision.
 
-TikTok and YouTube schedules have the same inactivity keepalive as Meta. Their
+TikTok and YouTube have no schedule here; the workflows are manual. Their
 existing authorization and platform approval are still required. TikTok fails
 instead of silently downgrading public content to private or claiming a pending
 upload was published. YouTube reports the actual visibility returned by the

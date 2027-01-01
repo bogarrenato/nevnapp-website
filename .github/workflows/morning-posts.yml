@@ -1,0 +1,94 @@
+name: Daily 05:30 nameday posts
+
+# Facebook photo + Instagram Reel at 05:30 Europe/Budapest. GitHub starts
+# schedules hours late, hence the many early starts: see scripts/morning-window.mjs.
+
+on:
+  schedule:
+    - cron: '47 19 * * *'
+      timezone: Europe/Budapest
+    - cron: '47 20 * * *'
+      timezone: Europe/Budapest
+    - cron: '47 21 * * *'
+      timezone: Europe/Budapest
+    - cron: '47 22 * * *'
+      timezone: Europe/Budapest
+    - cron: '47 23 * * *'
+      timezone: Europe/Budapest
+    - cron: '47 0 * * *'
+      timezone: Europe/Budapest
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run waits; the newest other one stays queued and fills in what is missing.
+concurrency:
+  group: daily-morning-posts
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    permissions:
+      actions: write
+    uses: ./.github/workflows/scheduled-keepalive.yml
+    with:
+      workflow: morning-posts.yml
+
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    outputs:
+      active: ${{ steps.window.outputs.active }}
+      deploy: ${{ steps.window.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Wait for the new day and check today's media
+        id: window
+        run: node scripts/morning-window.mjs start
+
+  deploy:
+    needs: start
+    if: needs.start.outputs.deploy == 'true'
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/daily-deploy.yml
+    secrets: inherit
+
+  post:
+    needs: [start, deploy]
+    # Another deploy may have refreshed the media even if this one failed; the
+    # scripts below never post stale media.
+    if: ${{ !cancelled() && needs.start.outputs.active == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      PUBLIC_SITE_URL: https://nevnap.app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Wait until 05:30 in Budapest
+        run: node scripts/morning-window.mjs wait
+
+      - name: Post the nameday photo to Facebook
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+        run: npm run facebook:post
+
+      - name: Post the nameday Reel to Instagram
+        if: ${{ !cancelled() }}
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: npm run instagram:reel

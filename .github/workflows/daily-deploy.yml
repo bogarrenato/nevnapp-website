@@ -8,10 +8,11 @@ on:
   push:
     branches: [main]
   schedule:
-    # Render after the Budapest date rollover, with headroom before 05:00 posting.
+    # Render after the Budapest date rollover, with headroom before 05:30 posting.
     - cron: '17 0 * * *'
       timezone: Europe/Budapest
   workflow_dispatch:        # kézi indítás is lehetséges
+  workflow_call:            # morning-posts.yml, when today's media is missing
 
 permissions:
   contents: read

@@ -1,9 +1,7 @@
-name: Daily Instagram nameday Reel
+name: Manual Instagram nameday Reel
 
 on:
-  schedule:
-    - cron: '0 5 * * *'
-      timezone: Europe/Budapest
+  # Published daily by morning-posts.yml; this is for manual (re)publishing.
   workflow_dispatch:
     inputs:
       republish:
@@ -15,13 +13,6 @@ permissions:
   contents: read
 
 jobs:
-  keepalive:
-    permissions:
-      actions: write
-    uses: ./.github/workflows/scheduled-keepalive.yml
-    with:
-      workflow: instagram-daily-reel.yml
-
   post:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
+import { getMorningPhase } from '../scripts/morning-window.mjs';
+import { renderPhotoHtml } from '../scripts/photo-template.mjs';
+import { pickTheme, prepareReelData } from '../scripts/reel-template.mjs';
 import { findDailyPost, getBudapestIsoDate, graphRequest, requireCurrentMedia, waitForFacebookReel } from '../scripts/social-publishing.mjs';
 
 test('Budapest date changes at local midnight in summer and winter', () => {
@@ -100,12 +103,37 @@ test('Facebook surfaces processing failures and unconfirmed publication', async 
   await assert.rejects(waitForFacebookReel('v25.0', 'secret-token', 'video', { attempts: 1 }), /did not confirm publication/);
 });
 
-test('Facebook daily workflow publishes video; photos have no schedule', () => {
-  const photo = readFileSync(new URL('../.github/workflows/facebook-daily-post.yml', import.meta.url), 'utf8');
-  const reel = readFileSync(new URL('../.github/workflows/facebook-daily-reel.yml', import.meta.url), 'utf8');
-  assert.doesNotMatch(photo, /^  schedule:/m);
-  assert.match(reel, /^  schedule:/m);
-  assert.match(reel, /npm run facebook:reel/);
-  assert.doesNotMatch(reel, /npm run facebook:post/);
-  assert.match(reel, /workflow: facebook-daily-reel.yml/);
+const workflow = (name) => readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
+
+test('each daily post has exactly one scheduled workflow', () => {
+  const morning = workflow('morning-posts');
+  assert.match(morning, /^  schedule:/m);
+  assert.match(morning, /npm run facebook:post/);
+  assert.match(morning, /npm run instagram:reel/);
+  assert.match(workflow('facebook-daily-reel'), /^  schedule:/m);
+  for (const name of ['facebook-daily-post', 'instagram-daily-reel', 'tiktok-daily-reel', 'youtube-daily-short']) {
+    assert.doesNotMatch(workflow(name), /^  schedule:/m, name);
+  }
+});
+
+test('the morning phase follows the Budapest clock in winter and summer', () => {
+  const cases = [
+    ['2027-01-01T16:59:00Z', 'catch-up'], ['2027-01-01T17:00:00Z', 'idle'],
+    ['2027-01-01T20:59:00Z', 'idle'], ['2027-01-01T21:00:00Z', 'before-midnight'],
+    ['2027-01-01T22:59:59Z', 'before-midnight'], ['2027-01-01T23:00:00Z', 'before-posting'],
+    ['2027-01-02T04:29:59Z', 'before-posting'], ['2027-01-02T04:30:00Z', 'catch-up'],
+    ['2027-07-01T03:29:59Z', 'before-posting'], ['2027-07-01T03:30:00Z', 'catch-up'],
+    // Clocks go forward on 28 March and back on 31 October 2027.
+    ['2027-03-28T03:29:59Z', 'before-posting'], ['2027-03-28T03:30:00Z', 'catch-up'],
+    ['2027-10-31T04:29:59Z', 'before-posting'], ['2027-10-31T04:30:00Z', 'catch-up'],
+  ];
+  for (const [instant, phase] of cases) { assert.equal(getMorningPhase(new Date(instant)), phase, instant); }
+});
+
+test('the daily photo shows every main name once, large, and asks no one to tag', () => {
+  const data = prepareReelData({ date: { iso: '2027-07-26' }, primaryNames: ['Anna', 'Panna', 'Anikó'], secondaryNames: ['Panna', 'Anett'] }, { namedays: [], meanings: {} });
+  const html = renderPhotoHtml({ data, theme: pickTheme('2027-07-26'), fontsDir: 'file:///fonts', iconSrc: 'file:///icon.png' });
+  for (const name of ['Anna', 'Panna', 'Anikó']) { assert.match(html, new RegExp(`>${name}\\b|</i> ${name}<`, 'u')); }
+  assert.match(html, /Ma ünnepel még: Anett</);
+  assert.doesNotMatch(html, /[Jj]elöld/);
 });

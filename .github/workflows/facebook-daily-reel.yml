@@ -2,7 +2,8 @@ name: Daily Facebook nameday Reel
 
 on:
   schedule:
-    - cron: '0 5 * * *'
+    # After the 05:30 photo of morning-posts.yml.
+    - cron: '0 11 * * *'
       timezone: Europe/Budapest
   workflow_dispatch:
     inputs:

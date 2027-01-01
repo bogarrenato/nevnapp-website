@@ -17,11 +17,11 @@ export const FPS = 30;
 export const COVER_MS = 3600;
 export const REEL_VERSION = 'calendar-sheets-v1';
 
-const INK = '#0E0F1C';
-const PAPER = '#F6F4FF';
-const LAV = '#B9AAFF';
+export const INK = '#0E0F1C';
+export const PAPER = '#F6F4FF';
+export const LAV = '#B9AAFF';
 const RULE = '#2C2F4A';
-const MUTED = '#4A4960';
+export const MUTED = '#4A4960';
 
 // Daily colour theme, picked by weekday (0 = Sunday). All values are brand
 // tokens from src/styles/global.css; `on` is the text colour on `ground`.
@@ -76,7 +76,7 @@ export function prepareReelData(meta, { namedays, meanings }) {
   return {
     // A day without a primary name (29 February) still gets a generic greeting.
     displayNames: primary.length ? primary : ['mindenkinek'],
-    secondaryNames: splitNames(meta.secondaryNames),
+    secondaryNames: splitNames(meta.secondaryNames).filter((name) => !primary.includes(name)),
     dateLabel: `${HU_MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}.`,
     monthUpper: HU_MONTHS[date.getUTCMonth()].toLocaleUpperCase('hu'),
     day: date.getUTCDate(),
@@ -129,10 +129,18 @@ function sendToLines(names) {
   return [`${forms.slice(0, -2).join(', ')},`, `${forms.at(-2)} vagy ${forms.at(-1)}!`];
 }
 
-const esc = (s) => String(s)
+export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const flower = (size, petal, center) => `
+/** The brand fonts, loaded from the node_modules folder at `fontsDir`. */
+export const fontFaces = (fontsDir) => `@font-face{font-family:'Bricolage Grotesque';src:url('${fontsDir}/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2') format('woff2');font-weight:200 800;font-stretch:75% 100%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bricolage Grotesque';src:url('${fontsDir}/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-standard-normal.woff2') format('woff2');font-weight:200 800;font-stretch:75% 100%;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Instrument Serif';font-style:italic;src:url('${fontsDir}/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:italic;src:url('${fontsDir}/@fontsource/instrument-serif/files/instrument-serif-latin-ext-400-italic.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:'Geist';src:url('${fontsDir}/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Geist';src:url('${fontsDir}/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2') format('woff2');font-weight:100 900;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF}`;
+
+export const flower = (size, petal, center) => `
 <svg aria-hidden="true" width="${size}" height="${size}" viewBox="-100 -100 200 200" style="display:block">
   ${[0, 45, 90, 135, 180, 225, 270, 315].map((r) => `<ellipse cx="0" cy="-56" rx="27" ry="42" fill="${petal}" transform="rotate(${r})"/>`).join('')}
   <circle r="26" fill="${center}"/>
@@ -181,12 +189,7 @@ export function renderReelHtml({ data, theme, fontsDir, iconSrc }) {
 <meta charset="utf-8">
 <title>NévnapTárX napi Reel – ${esc(data.dateLabel)}</title>
 <style>
-@font-face{font-family:'Bricolage Grotesque';src:url('${fontsDir}/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2') format('woff2');font-weight:200 800;font-stretch:75% 100%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Bricolage Grotesque';src:url('${fontsDir}/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-standard-normal.woff2') format('woff2');font-weight:200 800;font-stretch:75% 100%;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Instrument Serif';font-style:italic;src:url('${fontsDir}/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+FEFF,U+FFFD}
-@font-face{font-family:'Instrument Serif';font-style:italic;src:url('${fontsDir}/@fontsource/instrument-serif/files/instrument-serif-latin-ext-400-italic.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF}
-@font-face{font-family:'Geist';src:url('${fontsDir}/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Geist';src:url('${fontsDir}/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2') format('woff2');font-weight:100 900;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF}
+${fontFaces(fontsDir)}
 html,body{margin:0;background:#000}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:${INK}}
 .sheet{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;box-shadow:0 40px 120px rgba(0,0,0,.5)}
